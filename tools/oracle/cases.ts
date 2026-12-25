@@ -9,6 +9,22 @@ import {
 } from "../../packages/element/node_modules/perfect-freehand";
 import * as colors from "../../packages/common/src/colors";
 import * as elements from "../../packages/element/src";
+import * as constants from "../../packages/common/src/constants";
+import * as utils from "../../packages/common/src/utils";
+import { getVerticalOffset } from "../../packages/common/src/font-metadata";
+import { normalizeLink } from "../../packages/common/src/url";
+import {
+  exportScene,
+  serializeSvg,
+} from "../../packages/excalidraw/scene/export";
+import { CascadiaFontFaces } from "../../packages/excalidraw/fonts/Cascadia";
+import { ComicShannsFontFaces } from "../../packages/excalidraw/fonts/ComicShanns";
+import { ExcalifontFontFaces } from "../../packages/excalidraw/fonts/Excalifont";
+import { LiberationFontFaces } from "../../packages/excalidraw/fonts/Liberation";
+import { LilitaFontFaces } from "../../packages/excalidraw/fonts/Lilita";
+import { NunitoFontFaces } from "../../packages/excalidraw/fonts/Nunito";
+import { VirgilFontFaces } from "../../packages/excalidraw/fonts/Virgil";
+import { XiaolaiFontFaces } from "../../packages/excalidraw/fonts/Xiaolai";
 import { RoughGenerator } from "../../packages/sloppy/src";
 
 type Case = { fn: string; in: unknown[]; out: unknown };
@@ -808,22 +824,470 @@ const element = () => {
   return cases;
 };
 
-(globalThis as any).oracle = () => {
+// stands in for a font, with kerning: "AV" is narrower than its letters
+const lineWidth = (line: string, font: string) => {
+  let units = 0;
+  for (const c of line) {
+    const code = c.codePointAt(0)!;
+    units += code > 0x2e80 ? 1 : c === " " ? 0.25 : 0.5 + (code % 7) / 20;
+  }
+  units -= (line.match(/A(?=V)/g)?.length ?? 0) * 0.1;
+  return units * parseFloat(font);
+};
+
+const environment: any = {
+  textMetrics: { getLineWidth: lineWidth },
+  loadFonts: async () => {},
+};
+
+const snippets = [
+  "Hello",
+  "world",
+  "A",
+  "V",
+  "AVAV",
+  " ",
+  "  ",
+  "\u00a0",
+  "-",
+  "well-known",
+  "(note)",
+  "[a](b)",
+  "e.g.",
+  "https://excalidraw.com/#room=1",
+  "Straße",
+  "c\u030cesky\u0301",
+  "漢字",
+  "ひらがな",
+  "カタカナー",
+  "한글",
+  "한국 안녕",
+  "「世界。」",
+  "（注）",
+  "￥100",
+  "50￡",
+  "、",
+  "…",
+  "😀",
+  "👍🏽",
+  "👨‍👩‍👧‍👦",
+  "🏳️‍🌈",
+  "🇨🇿",
+  "🇨",
+  "1️⃣",
+  "☂️",
+  "🏴\u{e0067}\u{e0062}\u{e0065}\u{e006e}\u{e0067}\u{e007f}",
+  "#",
+  "\u200d",
+  "שלום",
+  "مرحبا",
+  "12",
+  "&<>\"'",
+];
+const phrase = (max: number, glue = "") =>
+  Array.from({ length: 1 + Math.floor(rng.next() * max) }, () =>
+    pick(snippets),
+  ).join(glue || pick(["", " "]));
+
+const text = () => {
+  const { cases, add } = recorder();
+  times(1200, (i) => {
+    const line = phrase(9) + (i % 9 ? "" : `\n${phrase(5)}`);
+    add("tokens", [line], elements.parseTokens(line));
+    const width = num(5, 260);
+    const font = "20px X" as any;
+    add(
+      "wrap",
+      [line, width],
+      elements
+        .getWrappedTextLines(line, font, width, environment)
+        .map((l: any) => [l.text, l.start, l.end]),
+    );
+    add("cjk", [line], elements.containsCJK(line));
+    add("rtl", [line], utils.isRTL(line));
+    const loose = `${line}\t\r\n${pick(["", "x\r", "\n\n"])}`;
+    const size = elements.measureText(loose, font, 1.25 as any, environment);
+    add("size", [loose], [size.width, size.height]);
+  });
+  return cases;
+};
+
+const font = () => {
+  const { cases, add } = recorder();
+  const families = [
+    ...Object.values(constants.FONT_FAMILY),
+    4,
+    77,
+    "google:Press Start 2P",
+    "google:ÉCOLE",
+    "Comic Sans MS",
+    ":x",
+    "a:",
+    "p:日本",
+    `p:${"long name ".repeat(9)}`,
+  ];
+  for (const fontFamily of families as any[]) {
+    add("css", [fontFamily], utils.getFontFamilyString({ fontFamily }));
+    times(20, () => {
+      const size = num(4, 90);
+      const line = size * num(0.9, 2);
+      add(
+        "baseline",
+        [fontFamily, size, line],
+        getVerticalOffset(fontFamily, size, line),
+      );
+    });
+  }
+  return cases;
+};
+
+const link = () => {
+  const { cases, add } = recorder();
+  const parts = [
+    "javascript",
+    "JaVaScRiPt",
+    "data",
+    "vbscript",
+    ":",
+    "&colon;",
+    "&COLON;",
+    "https",
+    "//",
+    "a.b/c?d=e",
+    '"',
+    " ",
+    "\n",
+    "\u2028",
+    "\u200b",
+    "\u0085",
+    "&#106;",
+    "&#0x6a",
+    "&#x6a;",
+    "&#1e2;",
+    "&#58;",
+    "&Tab;",
+    "&newline;",
+    "\u0001",
+    ".",
+    "/",
+    "é",
+    "alert(1)",
+  ];
+  times(4000, () => {
+    const address = Array.from({ length: 1 + Math.floor(rng.next() * 6) }, () =>
+      pick(parts),
+    ).join("");
+    add("normalize", [address], normalizeLink(address));
+  });
+  return cases;
+};
+
+// what older versions and other programs leave out or write differently
+const worn = (el: any) => {
+  const copy = { ...el };
+  // without a place, these make the original write NaN as the size of the image
+  const kept = ["type", "points", "id"];
+  if (["line", "arrow", "freedraw", "frame", "magicframe"].includes(el.type)) {
+    kept.push("x", "y", "width", "height");
+  }
+  for (const key of Object.keys(copy)) {
+    if (!kept.includes(key) && rng.next() < 0.06) {
+      delete copy[key];
+    }
+  }
+  if (rng.next() < 0.1) {
+    copy.width = -copy.width;
+  }
+  if (rng.next() < 0.1) {
+    delete copy.roundness;
+    copy.strokeSharpness = "round";
+  }
+  if (rng.next() < 0.1 && copy.type === "line") {
+    copy.type = "draw";
+  }
+  if (rng.next() < 0.2 && copy.points) {
+    copy.points = [
+      ...copy.points.map((p: any) => [p[0] + 7.3, p[1] - 2.1]),
+      ...pick<any[]>([[], [[1]], [[null, 2]]]),
+    ];
+  }
+  return copy;
+};
+
+const textOf = (props: object = {}) => {
+  const content = phrase(8, pick([" ", "\n", "\r\n"]));
+  return elementOf("text", {
+    text: content,
+    originalText: content,
+    fontSize: pick([16, 20, 28, 36.5]),
+    fontFamily: pick([1, 2, 3, 5, 6, 7, 8, 9, "google:Roboto"]),
+    textAlign: pick(["left", "center", "right"]),
+    verticalAlign: pick(["top", "middle", "bottom"]),
+    containerId: null,
+    lineHeight: pick([1.25, 1.15, 1.2]),
+    autoResize: true,
+    ...props,
+  });
+};
+
+const sceneOf = (i: number) => {
+  const files: any = {
+    f1: { id: "f1", mimeType: "image/png", dataURL: "data:image/png;base64,A" },
+    f2: {
+      id: "f2",
+      mimeType: "image/svg+xml",
+      dataURL: "data:image/svg+xml;base64,B",
+    },
+  };
+  const list: any[] = [];
+  const frame =
+    i % 3 === 0
+      ? elementOf(pick(["frame", "frame", "magicframe"]), {
+          angle: 0,
+          name: pick([null, "Plan", phrase(12, " ")]),
+          opacity: pick([100, 100, 50]),
+        })
+      : null;
+  const makers = [
+    () => elementOf("rectangle"),
+    () => elementOf("diamond"),
+    () =>
+      elementOf("ellipse", {
+        arc: pick([null, { start: num(-9, 9), sweep: num(-1, 7) }]),
+      }),
+    () => linearOf("line", Math.floor(rng.next() * 20)),
+    () => linearOf("arrow", Math.floor(rng.next() * 20)),
+    () => freedrawOf(Math.floor(rng.next() * 40)),
+    () => textOf(),
+    () =>
+      elementOf(pick(["embeddable", "iframe"]), {
+        // eslint-disable-next-line no-script-url
+        link: pick([null, "https://a.b/c d", "javascript:x"]),
+      }),
+    () =>
+      elementOf("stickynote", {
+        baseHeight: pick([null, 100, 400]),
+        created: pick([null, 1.6e12, 1.7499e12]),
+      }),
+    () => {
+      const natural = { naturalWidth: num(50, 900), naturalHeight: 300 };
+      return elementOf("image", {
+        fileId: pick(["f1", "f2", "f2", "gone", null]),
+        status: "saved",
+        scale: pick([
+          [1, 1],
+          [-1, 1],
+          [1, -1],
+        ]),
+        crop: pick([
+          null,
+          { x: 10.5, y: 20, width: 30, height: 40.25, ...natural },
+        ]),
+      });
+    },
+  ];
+  times(1 + (i % 7), () => {
+    const el = pick(makers)();
+    el.opacity = pick([100, 100, 100, 37, 0]);
+    el.link ??= pick([null, null, null, "https://x.y/?a=1&b=2", "java:1"]);
+    el.frameId = frame && rng.next() < 0.7 ? frame.id : null;
+    list.push(el);
+    if (
+      ["rectangle", "diamond", "stickynote", "arrow"].includes(el.type) &&
+      rng.next() < 0.5
+    ) {
+      const label = textOf({
+        containerId: el.id,
+        frameId: el.frameId,
+        angle: el.type === "arrow" ? 0 : el.angle,
+        width: num(20, 90),
+        labelPosition: pick([undefined, null, 0.3, 4]),
+      });
+      el.boundElements = [{ type: "text", id: label.id }];
+      list.push(label);
+    }
+  });
+  if (frame) {
+    list.push(frame);
+  }
+  return {
+    type: "excalidraw",
+    elements: i % 2 ? list : list.map(worn),
+    appState: pick<object>([
+      {},
+      { viewBackgroundColor: "#f5faff" },
+      { viewBackgroundColor: "transparent" },
+    ]),
+    files,
+  };
+};
+
+const configOf = (scene: any, i: number) => {
+  const frame = scene.elements.find((el: any) => el.type === "frame");
+  return {
+    ...pick<object>([
+      {},
+      {},
+      { scale: 2 },
+      { padding: 33.3 },
+      { padding: 0, maxWidthOrHeight: 200 },
+      { maxWidthOrHeight: 1e5 },
+      { widthOrHeight: 333 },
+      { widthOrHeight: 25, scale: 3 },
+      { width: 300 },
+      { height: 200, position: "topLeft" },
+      { width: 300, height: 100 },
+      { width: 300, height: 100, fit: "none" },
+      { width: 300, height: 100, fit: "none", position: "topLeft" },
+      { x: 5, y: 7, width: 40 },
+      { x: 5, origin: "content", height: 400 },
+      { fit: "contain", padding: 400 },
+    ]),
+    ...(rng.next() < 0.4 ? { theme: "dark" } : {}),
+    ...pick<object>([
+      {},
+      {},
+      { canvasBackgroundColor: false },
+      { canvasBackgroundColor: "#ffeedd" },
+    ]),
+    ...(rng.next() < 0.3 ? { reuseImages: false } : {}),
+    ...(i % 6 === 0
+      ? { frames: { name: false, outline: i % 4 === 0, clip: i % 3 === 0 } }
+      : {}),
+    ...(frame && i % 9 === 0 ? { frame: frame.id } : {}),
+  };
+};
+
+const exported = async () => {
+  const { cases, add } = recorder();
+  const now = 1.75e12;
+  Date.now = () => now;
+  for (let i = 0; i < 300; i++) {
+    const scene = JSON.parse(JSON.stringify(sceneOf(i)));
+    const config: any = configOf(scene, i);
+    const { frame, ...rest } = config;
+    const input = JSON.parse(JSON.stringify(scene));
+    const svg = await exportScene({
+      type: "svg",
+      data: scene,
+      config: {
+        ...rest,
+        exportingFrame: frame
+          ? scene.elements.find((el: any) => el.id === frame)
+          : null,
+        skipInliningFonts: true,
+        environment,
+      },
+    });
+    add(
+      "svg",
+      [input, config, now],
+      // paths are long, and compared one by one in the element package
+      serializeSvg(svg).replace(/ d="([^"]*)"/g, (_, d) => ` d="${digest(d)}"`),
+    );
+  }
+  return cases;
+};
+
+// the files of each font, by the number drawings store it under
+(globalThis as any).fontFaces = Object.entries({
+  1: VirgilFontFaces,
+  3: CascadiaFontFaces,
+  5: ExcalifontFontFaces,
+  6: NunitoFontFaces,
+  7: LilitaFontFaces,
+  8: ComicShannsFontFaces,
+  9: LiberationFontFaces,
+  100: XiaolaiFontFaces,
+}).flatMap(([family, faces]) =>
+  faces.map(({ uri, descriptors }) => ({
+    family: Number(family),
+    file: uri,
+    unicodeRange: descriptors?.unicodeRange ?? "",
+    weight: descriptors?.weight ?? "",
+  })),
+);
+
+// widths in the project's own fonts, which `faces` has the addresses of
+(globalThis as any).fontWidths = async (address: string) => {
+  rng = new math.Random(20240);
+  const names: Record<string, string> = {
+    ...Object.fromEntries(
+      Object.entries(constants.FONT_FAMILY).map(([name, id]) => [id, name]),
+    ),
+    100: "Xiaolai",
+  };
+  for (const face of (globalThis as any).fontFaces) {
+    document.fonts.add(
+      new FontFace(names[face.family], `url(${address}/${face.file})`, {
+        unicodeRange: face.unicodeRange || undefined,
+      }),
+    );
+  }
+  const context = document.createElement("canvas").getContext("2d")!;
+  const words = [
+    "Hello, world",
+    "AVAWATo Yes",
+    "fi ffl",
+    "Type 0123.45%",
+    "naïve Straße",
+    "well-known (x)",
+    "Wa",
+    "f",
+    "-> => != ===",
+  ];
+  const more: Record<number, string[]> = {
+    5: ["Привет", "你好，世界", "ひらがな x カタカナ", "Ελλάδα", "한국어"],
+    6: ["Привет", "tiếng Việt"],
+    9: ["Привет", "Ελλάδα"],
+  };
+  const out: unknown[] = [];
+  for (const fontFamily of [1, 3, 5, 6, 7, 8, 9]) {
+    for (const text of [...words, ...(more[fontFamily] ?? [])]) {
+      if (fontFamily === 8 && text.includes("ß")) {
+        continue; // not in the font, and system fonts differ
+      }
+      for (const size of [
+        16,
+        20,
+        36.5,
+        num(4, 200),
+        Math.round(num(400, 9000)) / 100,
+      ]) {
+        const font = utils.getFontString({
+          fontSize: size,
+          fontFamily: fontFamily as any,
+        });
+        await document.fonts.load(font, text);
+        context.font = font;
+        context.textRendering = constants.TEXT_RENDERING;
+        out.push([fontFamily, size, text, context.measureText(text).width]);
+      }
+    }
+  }
+  return out;
+};
+
+(globalThis as any).oracle = async () => {
   const lines = (cases: Case[]) =>
     `[\n${cases.map((c) => JSON.stringify(c)).join(",\n")}\n]\n`;
-  return Object.fromEntries(
-    Object.entries({
-      jsnum,
-      geom,
-      fracindex: fractional,
-      laser: lasers,
-      rough,
-      color,
-      freehand,
-      element,
-    }).map(([name, run]) => {
-      rng = new math.Random(20240);
-      return [name, lines(run())];
-    }),
-  );
+  const fixtures: Record<string, string> = {};
+  for (const [name, run] of Object.entries({
+    jsnum,
+    geom,
+    fracindex: fractional,
+    laser: lasers,
+    rough,
+    color,
+    freehand,
+    element,
+    text,
+    font,
+    link,
+    export: exported,
+  })) {
+    rng = new math.Random(20240);
+    fixtures[name] = lines(await run());
+  }
+  return fixtures;
 };

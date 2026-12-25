@@ -4,8 +4,10 @@ package element
 
 import (
 	"encoding/json"
+	"math"
 	"strings"
 
+	"github.com/vinaycharlie01/excalidraw/internal/domain/font"
 	"github.com/vinaycharlie01/excalidraw/internal/domain/geom"
 )
 
@@ -78,17 +80,17 @@ type Element struct {
 	Name *string `json:"name"`
 
 	// text
-	FontSize      float64  `json:"fontSize"`
-	FontFamily    int      `json:"fontFamily"`
-	BaseFontSize  *float64 `json:"baseFontSize"`
-	Text          string   `json:"text"`
-	TextAlign     string   `json:"textAlign"`
-	VerticalAlign string   `json:"verticalAlign"`
-	ContainerID   *string  `json:"containerId"`
-	OriginalText  string   `json:"originalText"`
-	AutoResize    bool     `json:"autoResize"`
-	LineHeight    float64  `json:"lineHeight"`
-	LabelPosition *float64 `json:"labelPosition"`
+	FontSize      float64     `json:"fontSize"`
+	FontFamily    font.Family `json:"fontFamily"`
+	BaseFontSize  *float64    `json:"baseFontSize"`
+	Text          string      `json:"text"`
+	TextAlign     string      `json:"textAlign"`
+	VerticalAlign string      `json:"verticalAlign"`
+	ContainerID   *string     `json:"containerId"`
+	OriginalText  string      `json:"originalText"`
+	AutoResize    bool        `json:"autoResize"`
+	LineHeight    float64     `json:"lineHeight"`
+	LabelPosition *float64    `json:"labelPosition"`
 
 	// lines, arrows and freedraw
 	Points []geom.Point `json:"points"`
@@ -109,8 +111,10 @@ type Element struct {
 	EndIsSpecial   *bool          `json:"endIsSpecial"`
 
 	// freedraw
-	Pressures        []float64      `json:"pressures"`
-	SimulatePressure bool           `json:"simulatePressure"`
+	Pressures []float64 `json:"pressures"`
+	// SimulatePressure derives the pressure from the speed. Nil, as in files of
+	// older versions, does too, but starts from the recorded pressures.
+	SimulatePressure *bool          `json:"simulatePressure"`
 	StrokeOptions    *StrokeOptions `json:"strokeOptions"`
 }
 
@@ -204,7 +208,11 @@ func (e *Element) IsIframeLike() bool { return e.Type == Iframe || e.Type == Emb
 func (e *Element) IsFrameLike() bool { return e.Type == Frame || e.Type == MagicFrame }
 
 // IsWedge reports whether the element is a part of an ellipse.
-func (e *Element) IsWedge() bool { return e.Type == Ellipse && e.Arc != nil }
+func (e *Element) IsWedge() bool {
+	const tolerance = 1e-6 // a slit this narrow isn't drawn
+	turn := math.Pi * 2
+	return e.Type == Ellipse && e.Arc != nil && e.Arc.Sweep < turn-tolerance
+}
 
 // canRound reports whether the roundness of the type can be changed.
 func (t Type) canRound() bool {
@@ -272,6 +280,25 @@ const loopDistance = 8
 // IsLoop reports whether the ends of a path meet at the given zoom.
 func IsLoop(points []geom.Point, zoom float64) bool {
 	return len(points) >= 3 && geom.Distance(points[0], points[len(points)-1]) <= loopDistance/zoom
+}
+
+// UncroppedSize is the size an image would have without its crop.
+func (e *Element) UncroppedSize() (width, height float64) {
+	if e.Crop == nil {
+		return e.Width, e.Height
+	}
+	return e.Width / (e.Crop.Width / e.Crop.NaturalWidth), e.Height / (e.Crop.Height / e.Crop.NaturalHeight)
+}
+
+// FrameTitle is the name shown above a frame.
+func (e *Element) FrameTitle() string {
+	switch {
+	case e.Name != nil:
+		return *e.Name
+	case e.Type == Frame:
+		return "Frame"
+	}
+	return "AI Frame"
 }
 
 const (

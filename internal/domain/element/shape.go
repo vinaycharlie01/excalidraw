@@ -55,7 +55,7 @@ func (e *Element) Shape(look Look) (Shape, error) {
 		return one(e.diamond(look))
 	case Ellipse:
 		o := e.roughOptions(false, look.Dark)
-		if e.Arc != nil {
+		if e.IsWedge() {
 			return one(rough.EllipseArc(e.Width/2, e.Height/2, e.Width, e.Height, e.Arc.Start, e.Arc.Sweep, o), nil)
 		}
 		return one(rough.Ellipse(e.Width/2, e.Height/2, e.Width, e.Height, o), nil)

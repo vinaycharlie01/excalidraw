@@ -1,6 +1,7 @@
 version: "3"
 
 vars:
+  GO_DIRS: internal cmd packages/excalidraw/fonts
   # Playwright's own browser unless CHROMIUM names another one.
   CHROMIUM: '{{.CHROMIUM | default ""}}'
 
@@ -12,9 +13,10 @@ tasks:
       - task --list
 
   build:
-    desc: Compile every Go package
+    desc: Build bin/excalidraw
     cmds:
       - go build ./...
+      - go build -trimpath -ldflags "-s -w" -o bin/ ./cmd/excalidraw
 
   test:
     desc: Run the Go tests, parity fixtures included
@@ -34,12 +36,12 @@ tasks:
   fmt:
     desc: Format the Go code
     cmds:
-      - gofmt -w internal
+      - gofmt -w {{.GO_DIRS}}
 
   lint:
     desc: Check formatting, vet and golangci-lint
     cmds:
-      - test -z "$(gofmt -l internal)"
+      - test -z "$(gofmt -l {{.GO_DIRS}})"
       - go vet ./...
       - golangci-lint run ./...
 

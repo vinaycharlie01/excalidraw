@@ -60,12 +60,14 @@ func (e *Element) FreedrawOutline() []geom.Point {
 		}
 		return out
 	}
-	input := e.strokeInput(!e.SimulatePressure)
-	if len(input) == 0 && !e.SimulatePressure {
+	simulate := e.SimulatePressure == nil || *e.SimulatePressure
+	recorded := e.SimulatePressure == nil || !*e.SimulatePressure
+	input := e.strokeInput(recorded)
+	if len(input) == 0 && recorded {
 		input = []freehand.Input{{Pressure: 0.5}}
 	}
 	return freehand.Outline(input, freehand.Options{
-		SimulatePressure: e.SimulatePressure,
+		SimulatePressure: simulate,
 		Size:             e.StrokeWidth * variableSize,
 		Thinning:         0.6,
 		Smoothing:        0.5,

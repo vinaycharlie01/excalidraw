@@ -270,3 +270,43 @@ func (m Map) withLabel(e *Element, b Bounds, label *Element) Bounds {
 	}
 	return b
 }
+
+// Overlaps reports whether the boxes have an area in common.
+func (b Bounds) Overlaps(o Bounds) bool {
+	return b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]
+}
+
+// Roots are the elements that aren't in a frame, and the frames.
+func Roots(elements []*Element) []*Element {
+	frames := Map{}
+	for _, e := range elements {
+		if e.IsFrameLike() {
+			frames[e.ID] = e
+		}
+	}
+	var out []*Element
+	for _, e := range elements {
+		if frames[e.ID] != nil || frames.ContainingFrame(e) == nil {
+			out = append(out, e)
+		}
+	}
+	return out
+}
+
+// OverlappingFrame are the elements that can be seen in a frame. The label of
+// an arrow is shown with the arrow.
+func (m Map) OverlappingFrame(elements []*Element, frame *Element) []*Element {
+	box := m.Bounds(frame)
+	var out []*Element
+	for _, e := range elements {
+		target := e
+		if c := m.Container(e); e.Type == Text && c != nil && c.Type == Arrow {
+			target = c
+		}
+		elsewhere := target.FrameID != nil && *target.FrameID != "" && *target.FrameID != frame.ID
+		if (!elsewhere || !m.IsFrameClippable(target)) && m.Bounds(target).Overlaps(box) {
+			out = append(out, e)
+		}
+	}
+	return out
+}
