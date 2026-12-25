@@ -1,0 +1,55 @@
+version: "3"
+
+vars:
+  # Playwright's own browser unless CHROMIUM names another one.
+  CHROMIUM: '{{.CHROMIUM | default ""}}'
+
+tasks:
+  default:
+    desc: List available tasks
+    silent: true
+    cmds:
+      - task --list
+
+  build:
+    desc: Compile every Go package
+    cmds:
+      - go build ./...
+
+  test:
+    desc: Run the Go tests, parity fixtures included
+    cmds:
+      - go test ./...
+
+  test-race:
+    desc: Run the Go tests with the race detector
+    cmds:
+      - go test -race ./...
+
+  bench:
+    desc: Run the benchmarks
+    cmds:
+      - go test -run '^$' -bench . -benchmem ./...
+
+  fmt:
+    desc: Format the Go code
+    cmds:
+      - gofmt -w internal
+
+  lint:
+    desc: Check formatting, vet and golangci-lint
+    cmds:
+      - test -z "$(gofmt -l internal)"
+      - go vet ./...
+      - golangci-lint run ./...
+
+  oracle:
+    desc: Record the fixtures again from the original TypeScript, in Chromium
+    env:
+      CHROMIUM: "{{.CHROMIUM}}"
+    cmds:
+      - node tools/oracle/run.mjs
+
+  check:
+    desc: Everything a change must pass
+    deps: [lint, test-race]
