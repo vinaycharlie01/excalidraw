@@ -3,20 +3,12 @@ package rough_test
 import (
 	"encoding/json"
 	"errors"
-	"fmt"
-	"hash/fnv"
 	"testing"
 
 	"github.com/vinaycharlie01/excalidraw/internal/domain/jsnum"
 	"github.com/vinaycharlie01/excalidraw/internal/domain/rough"
 	"github.com/vinaycharlie01/excalidraw/internal/paritytest"
 )
-
-func digest(s string) string {
-	h := fnv.New32a()
-	h.Write([]byte(s))
-	return fmt.Sprintf("%d:%x", len(s), h.Sum32())
-}
 
 func draw(t testing.TB, c paritytest.Case) (rough.Drawable, error) {
 	o := rough.DefaultOptions()
@@ -79,9 +71,9 @@ func TestParity(t *testing.T) {
 		for _, s := range d.Sets {
 			path := s.SVGPath(-1)
 			if len(path) >= 600 {
-				path = digest(path)
+				path = paritytest.Digest(path)
 			}
-			out = append(out, []any{kinds[s.Kind], len(s.Ops), path, digest(s.SVGPath(2))})
+			out = append(out, []any{kinds[s.Kind], len(s.Ops), path, paritytest.Digest(s.SVGPath(2))})
 		}
 		return out
 	})

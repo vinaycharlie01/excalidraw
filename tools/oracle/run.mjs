@@ -17,6 +17,9 @@ const { outputFiles } = await build({
   write: false,
   format: "iife",
   conditions: ["excalidraw-source"],
+  define: {
+    "import.meta.env": JSON.stringify({ MODE: "production", PROD: true }),
+  },
   logLevel: "warning",
 });
 
@@ -24,7 +27,7 @@ const browser = await chromium.launch(
   process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {},
 );
 try {
-  const page = await browser.newPage();
+  const page = await browser.newPage({ timezoneId: "UTC" });
   await page.addScriptTag({ content: outputFiles[0].text });
   const fixtures = await page.evaluate("globalThis.oracle()");
   for (const [name, json] of Object.entries(fixtures)) {

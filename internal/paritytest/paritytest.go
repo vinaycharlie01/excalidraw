@@ -4,6 +4,8 @@ package paritytest
 
 import (
 	"encoding/json"
+	"fmt"
+	"hash/fnv"
 	"math"
 	"os"
 	"reflect"
@@ -114,4 +116,11 @@ func equal(got, want any, units int) bool {
 func unit(x float64) float64 {
 	x = math.Abs(x)
 	return math.Nextafter(x, math.Inf(1)) - x
+}
+
+// Digest shortens long output the way tools/oracle/cases.ts does.
+func Digest(s string) string {
+	h := fnv.New32a()
+	_, _ = h.Write([]byte(s))
+	return fmt.Sprintf("%d:%x", len(s), h.Sum32())
 }

@@ -3,6 +3,12 @@
 import * as fracindex from "../../packages/fractional-indexing/src";
 import * as laser from "../../packages/laser-pointer/src";
 import * as math from "../../packages/math/src";
+import {
+  getStroke,
+  getStrokePoints,
+} from "../../packages/element/node_modules/perfect-freehand";
+import * as colors from "../../packages/common/src/colors";
+import * as elements from "../../packages/element/src";
 import { RoughGenerator } from "../../packages/sloppy/src";
 
 type Case = { fn: string; in: unknown[]; out: unknown };
@@ -38,6 +44,7 @@ const jsnum = () => {
     add("atan", [x], Math.atan(x));
     add("atan2", [y, x], Math.atan2(y, x));
     add("asin", [unit], Math.asin(unit));
+    add("acos", [unit], Math.acos(unit));
     add("hypot", [x, y], Math.hypot(x, y));
     add("pow", [Math.abs(x), y / 100], Math.pow(Math.abs(x), y / 100));
     add("round", [Math.round(x * 4) / 2], Math.round(Math.round(x * 4) / 2));
@@ -497,6 +504,310 @@ const rough = () => {
   return cases;
 };
 
+const color = () => {
+  const { cases, add } = recorder();
+  const inputs = [
+    ..."red|Blue| #FFF|#1e1e1e |abc|#abcd|#12345678|fff8|#ggg|#12|transparent".split(
+      "|",
+    ),
+    ..."|none|rgb(1,2,3)|rgb 1 2 3|rgb(10%, 1.0, 100%)|rgba(255,0,10,.5)".split(
+      "|",
+    ),
+    ..."rgba(1,2,3,50%)|rgba(1,2,3,2)|rgb(300,-5,0.5)|rgb(0.0000001%,1,1)".split(
+      "|",
+    ),
+    ..."hsl(120,50%,50%)|hsl(720,1,0.5)|hsla(359.9, 12%, 88%, 0)|hsl(20,0,.3)".split(
+      "|",
+    ),
+    ..."hsv(120,50%,50%)|hsva(360,1,1,0.25)|hsv(200,33,66)|hsl(-10,20,30)".split(
+      "|",
+    ),
+    ..."xrgb(1,2,3)|rgb(1,2)|rgb(1 2 3 / 0.5)|color-mix(red)|RGB(9,8,7)|#010101|#000001".split(
+      "|",
+    ),
+    ...Object.values(colors.COLOR_PALETTE).flat(),
+  ];
+  times(300, () => {
+    const c = () => Math.floor(num(0, 256));
+    const p = () => Math.floor(num(0, 101));
+    inputs.push(
+      colors.rgbToHex(c(), c(), c()),
+      `rgba(${c()}, ${c()}, ${c()}, ${rng.next()})`,
+      `hsl(${num(0, 360)}, ${p()}%, ${num(0, 100)}%)`,
+      `hsv(${Math.floor(num(0, 360))}, ${p()}, ${p()}%)`,
+    );
+  });
+  for (const c of inputs) {
+    add("hex", [c], colors.colorToHex(c));
+    add("dark", [c], colors.applyDarkModeFilter(c));
+    add("undark", [c], colors.removeDarkModeFilter(c));
+    add("alpha", [c, 0.4], colors.setColorAlpha(c, 0.4));
+    add(
+      "tests",
+      [c],
+      [colors.isTransparent(c), colors.isOpaqueColor(c), colors.isColorDark(c)],
+    );
+    add("normalize", [c], colors.normalizeInputColor(c));
+    const list = [pick(inputs), pick(inputs), pick(inputs)];
+    add("readable", [c, list], colors.getMostReadableColor(c, list));
+  }
+  return cases;
+};
+const pick = <T>(list: readonly T[]) =>
+  list[Math.floor(rng.next() * list.length)];
+
+/** a trail that wanders, now and then turning sharply */
+const trail = (n: number, step: number): [number, number][] => {
+  let angle = num(-3, 3);
+  let [x, y] = [0, 0];
+  return Array.from({ length: n }, (_, i) => {
+    if (i) {
+      angle += rng.next() < 0.1 ? num(-3, 3) : num(-0.4, 0.4);
+      const d = num(0, step);
+      x += Math.cos(angle) * d;
+      y += Math.sin(angle) * d;
+    }
+    return [x, y];
+  });
+};
+
+const freehand = () => {
+  const { cases, add } = recorder();
+  times(160, (i) => {
+    const points = trail(i < 24 ? i % 6 : 8 + (i % 50), pick([0.5, 4, 15]));
+    const input = i % 2 ? points : points.map((p) => [...p, rng.next()]);
+    const o = {
+      size: num(1, 20),
+      thinning: i % 7 ? 0.6 : 0,
+      smoothing: 0.5,
+      streamline: pick([0.5, 0.2, 0]),
+      simulatePressure: i % 2 === 1,
+      last: i % 5 !== 0,
+    };
+    const easing = (t: number) => Math.sin((t * Math.PI) / 2);
+    add("points", [input, o], getStrokePoints(input, o));
+    add("outline", [input, o], getStroke(input, { ...o, easing }));
+  });
+  return cases;
+};
+
+const heads = [
+  ..."arrow bar circle circle_outline triangle triangle_outline diamond".split(
+    " ",
+  ),
+  ..."diamond_outline cardinality_one cardinality_many".split(" "),
+  ..."cardinality_one_or_many cardinality_exactly_one".split(" "),
+  ..."cardinality_zero_or_one cardinality_zero_or_many".split(" "),
+];
+
+const elementOf = (type: string, props: object = {}): any => {
+  const base = {
+    id: `e${Math.floor(rng.next() * 1e9)}`,
+    type,
+    x: num(-500, 500),
+    y: num(-500, 500),
+    width: num(5, 400),
+    height: num(5, 300),
+    angle: rng.next() < 0.5 ? 0 : num(0, 6.28),
+    strokeColor: pick(["#1e1e1e", "#e03131", "transparent", "#1971c2"]),
+    backgroundColor: pick(["transparent", "#ffc9c9", "#a5d8ff", "#ffffff"]),
+    fillStyle: pick(["hachure", "cross-hatch", "solid", "zigzag"]),
+    strokeWidth: pick([1, 2, 4]),
+    strokeStyle: pick(["solid", "solid", "dashed", "dotted"]),
+    roughness: pick([0, 1, 2]),
+    opacity: 100,
+    groupIds: [],
+    frameId: null,
+    index: null,
+    roundness: pick([null, { type: 1 }, { type: 2 }, { type: 3 }]),
+    seed: Math.floor(num(1, 2 ** 31)),
+    version: 1,
+    versionNonce: 1,
+    isDeleted: false,
+    boundElements: null,
+    updated: 1,
+    created: null,
+    link: null,
+    locked: false,
+  };
+  return { ...base, ...props };
+};
+
+const linearOf = (type: string, i: number) => {
+  const elbowed = type === "arrow" && i % 3 === 0;
+  const n = 2 + (i % 5);
+  let at = [0, 0];
+  const reach = pick([0.6, 25, 200]);
+  let points: any[] = Array.from({ length: n }, (_, k) => {
+    if (!k) {
+      return at;
+    }
+    at = elbowed
+      ? [at[0] + (k % 2 ? num(-1, 1) * reach : 0), at[1]]
+      : [at[0] + num(-reach, reach), at[1] + num(-reach, reach)];
+    if (elbowed && k % 2 === 0) {
+      at = [at[0], at[1] + num(-1, 1) * reach];
+    }
+    return at;
+  });
+  if (type === "line" && i % 2 && n > 2) {
+    points = [...points, points[0]];
+  }
+  const xs = points.map((p) => p[0]);
+  const ys = points.map((p) => p[1]);
+  const head = () =>
+    type === "arrow" && rng.next() < 0.8 ? pick(heads) : null;
+  return elementOf(type, {
+    points,
+    width: Math.max(...xs) - Math.min(...xs),
+    height: Math.max(...ys) - Math.min(...ys),
+    startBinding: null,
+    endBinding: null,
+    startArrowhead: head(),
+    endArrowhead: head(),
+    ...(type === "line" ? { polygon: false } : { elbowed }),
+    ...(elbowed
+      ? {
+          angle: 0,
+          fixedSegments: null,
+          startIsSpecial: null,
+          endIsSpecial: null,
+        }
+      : {}),
+  });
+};
+
+const freedrawOf = (i: number) => {
+  const points: any[] = trail(i < 10 ? 1 + (i % 5) : 10 + i, pick([2, 12]));
+  if (i % 3 === 0 && points.length > 4) {
+    points.push([1, 1]);
+  }
+  const { min, max } = Math;
+  const xs = points.map((p) => p[0]);
+  const ys = points.map((p) => p[1]);
+  const simulatePressure = i % 2 === 0;
+  return elementOf("freedraw", {
+    points,
+    width: max(...xs) - min(...xs),
+    height: max(...ys) - min(...ys),
+    simulatePressure,
+    pressures: simulatePressure ? [] : points.map(() => rng.next()),
+    strokeOptions: pick([
+      null,
+      { variability: "constant", streamline: 0.2 },
+      { variability: "variable", streamline: 0.5 },
+    ]),
+  });
+};
+
+const element = () => {
+  const { cases, add } = recorder();
+  const g = new RoughGenerator();
+  const list: any[] = [];
+  times(75, (i) => {
+    list.push(
+      elementOf("rectangle"),
+      elementOf("diamond"),
+      elementOf("ellipse", {
+        arc: i % 3 ? null : { start: num(-3, 3), sweep: num(0.1, 6) },
+      }),
+      elementOf(i % 2 ? "iframe" : "embeddable"),
+      linearOf("line", i),
+      linearOf("arrow", i),
+      linearOf("arrow", i + 75),
+      linearOf("arrow", i + 150),
+      freedrawOf(i),
+    );
+  });
+  for (const el of list) {
+    const isExporting = el.seed % 2 === 0;
+    const drawn = (theme: string) =>
+      [
+        elements.ShapeCache.generateElementShape(el, {
+          isExporting,
+          canvasBackgroundColor: "#f5faff",
+          embedsValidationStatus: null,
+          theme,
+        } as any) as any,
+      ]
+        .flat()
+        .map((d: any) =>
+          typeof d === "string"
+            ? digest(d)
+            : [
+                d.options.stroke,
+                d.options.fill ?? "",
+                d.options.strokeWidth,
+                d.options.strokeLineDash ?? [],
+                ...d.sets.map((s: any) => [s.type, digest(g.opsToPath(s))]),
+              ],
+        );
+    const map = new Map([[el.id, el]]);
+    add(el.type, [el, isExporting], {
+      light: drawn("light"),
+      dark: drawn("dark"),
+      box: elements.getElementAbsoluteCoords(el, map).slice(0, 4),
+      center: elements.getElementAbsoluteCoords(el, map).slice(4),
+      bounds: elements.getElementBounds(el, map),
+      visible: elements.getElementVisibleBounds(el, map),
+    });
+    if (el.type !== "arrow" && el.type !== "line") {
+      continue;
+    }
+    const label = elementOf("text", {
+      width: num(10, 90),
+      height: num(10, 50),
+      containerId: el.id,
+      labelPosition: rng.next() < 0.5 ? null : rng.next(),
+    });
+    const owner = {
+      ...el,
+      id: `${el.id}x`,
+      boundElements: [{ type: "text", id: label.id }],
+    };
+    label.containerId = owner.id;
+    const both = new Map([owner, label].map((e) => [e.id, e])) as any;
+    const pointer = pt(200);
+    add(
+      "label",
+      [owner, label, pointer],
+      [
+        elements.LinearElementEditor.getBoundTextElementPosition(
+          owner,
+          label,
+          both,
+        ),
+        elements.getElementAbsoluteCoords(owner, both, true).slice(0, 4),
+        elements.getElementBounds(owner, both),
+        elements.getElementBounds(label, both),
+        elements.LinearElementEditor.getPathLength(owner, both),
+        elements.LinearElementEditor.getPathParameterAtPoint(
+          owner,
+          pointer,
+          both,
+        ),
+      ],
+    );
+  }
+  times(120, (i) => {
+    const el = elementOf("stickynote", {
+      baseHeight: 10,
+      created: 1.7e12 + i * 86_400_000 * 7.3,
+    });
+    const now = 1.75e12;
+    add(
+      "sticky",
+      [el, now],
+      [
+        elements.getStickyNotePathCommands(el),
+        elements.getStickyNotePathCommands(el, { shadow: true }),
+        elements.getStickyNoteFooter(el, now),
+      ],
+    );
+  });
+  return cases;
+};
+
 (globalThis as any).oracle = () => {
   const lines = (cases: Case[]) =>
     `[\n${cases.map((c) => JSON.stringify(c)).join(",\n")}\n]\n`;
@@ -507,6 +818,9 @@ const rough = () => {
       fracindex: fractional,
       laser: lasers,
       rough,
+      color,
+      freehand,
+      element,
     }).map(([name, run]) => {
       rng = new math.Random(20240);
       return [name, lines(run())];

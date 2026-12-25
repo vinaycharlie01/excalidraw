@@ -193,3 +193,12 @@ func Asin(x float64) float64 {
 	cos := twoSum(1, -x).mul(twoSum(1, x)).sqrt()
 	return angleOf(dd{x, 0}, cos, math.Asin(x))
 }
+
+// Acos is Math.acos.
+func Acos(x float64) float64 {
+	if !(math.Abs(x) < 1) {
+		return math.Acos(x)
+	}
+	sin := twoSum(1, -x).mul(twoSum(1, x)).sqrt()
+	return angleOf(sin, dd{x, 0}, math.Acos(x))
+}

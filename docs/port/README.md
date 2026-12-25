@@ -41,8 +41,8 @@ Sizes are lines of TypeScript without tests.
 | `packages/fractional-indexing` | 322 | `internal/domain/fracindex` | done |
 | `packages/laser-pointer` | 529 | `internal/domain/laser` | done |
 | `packages/sloppy` | 2,973 | `internal/domain/rough` | shapes done; canvas and SVG output open |
-| `packages/common` | 4,197 |  | open |
-| `packages/element` | 38,139 |  | open |
+| `packages/common` | 4,197 | `internal/domain/color` | colors done; the rest open |
+| `packages/element` | 38,139 | `internal/domain/element`, `freehand` | shapes, arrowheads, bounds, paths and sticky-note outlines done; the rest open |
 | `packages/history` | 3,660 |  | open |
 | `packages/utils` | 20 |  | open |
 | `packages/excalidraw` | 109,758 |  | open |

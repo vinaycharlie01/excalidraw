@@ -11,7 +11,7 @@ import (
 func TestParity(t *testing.T) {
 	unary := map[string]func(float64) float64{
 		"sin": jsnum.Sin, "cos": jsnum.Cos, "tan": jsnum.Tan,
-		"atan": jsnum.Atan, "asin": jsnum.Asin, "round": jsnum.Round,
+		"atan": jsnum.Atan, "asin": jsnum.Asin, "acos": jsnum.Acos, "round": jsnum.Round,
 	}
 	paritytest.Run(t, nil, func(t testing.TB, c paritytest.Case) any {
 		if c.Fn == "random" {
