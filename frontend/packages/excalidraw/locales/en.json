@@ -1,10 +1,6 @@
 {
   "labels": {
-    "signUp": "Sign up",
-    "signIn": "Sign in",
     "upgrade": "Upgrade",
-    "tryExcalidrawPlus": "Try Excalidraw+",
-    "plusFreeTrial": "14-day free trial",
     "paste": "Paste",
     "pasteAsPlaintext": "Paste as plaintext",
     "pasteCharts": "Paste charts",
@@ -76,7 +72,6 @@
     "arrowtype_elbowed": "Elbow arrow",
     "fontSize": "Font size",
     "fontFamily": "Font family",
-    "addWatermark": "Add \"Made with Excalidraw\"",
     "handDrawn": "Hand-drawn",
     "normal": "Normal",
     "code": "Code",
@@ -99,7 +94,6 @@
     "cartoonist": "Cartoonist",
     "fileTitle": "File name",
     "colorPicker": "Color picker",
-    "canvasColors": "Used on canvas",
     "canvasBackground": "Canvas background",
     "drawingCanvas": "Drawing canvas",
     "clearCanvas": "Clear canvas",
@@ -110,8 +104,6 @@
     "duplicateSelection": "Duplicate",
     "untitled": "Untitled",
     "name": "Name",
-    "yourName": "Your name",
-    "madeWithExcalidraw": "Made with Excalidraw",
     "group": "Group selection",
     "ungroup": "Ungroup selection",
     "collaborators": "Collaborators",
@@ -293,12 +285,10 @@
     "decryptFailed": "Couldn't decrypt data.",
     "collabNewerVersion": "A collaborator is on a newer version of Excalidraw. Reload the page to keep collaborating.",
     "uploadedSecurly": "The upload has been secured with end-to-end encryption, which means that Excalidraw server and third parties can't read the content.",
-    "loadSceneOverridePrompt": "Loading external drawing will replace your existing content. Do you wish to continue?",
     "collabStopOverridePrompt": "Stopping the session will overwrite the drawing you had before. Are you sure?\n\n(If you want to keep that drawing, simply close the browser tab instead.)",
     "errorAddingToLibrary": "Couldn't add item to the library",
     "errorRemovingFromLibrary": "Couldn't remove item from the library",
     "confirmAddLibrary": "This will add {{numShapes}} shape(s) to your library. Are you sure?",
-    "imageDoesNotContainScene": "This image does not seem to contain any drawing data. Was \"Include drawing data\" turned on when it was exported?",
     "cannotRestoreFromImage": "Scene couldn't be restored from this image file",
     "invalidSceneUrl": "Couldn't import scene from the supplied URL. It's either malformed, or doesn't contain valid Excalidraw JSON data.",
     "resetLibrary": "This will clear your library. Are you sure?",
@@ -777,8 +767,7 @@
       "messageLimit": "You've hit your AI limit on the free plan. Try out Excalidraw+ for more or come back tomorrow.",
       "generalRateLimit": "Hold your horses, you're too fast for us! Please wait a moment before trying again.",
       "messageLimitInputPlaceholder": "You've reached your message limit"
-    },
-    "upsellBtnLabel": "Upgrade to Plus"
+    }
   },
   "quickSearch": {
     "placeholder": "Quick search"

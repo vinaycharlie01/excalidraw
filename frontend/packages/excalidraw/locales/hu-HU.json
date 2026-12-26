@@ -1,7 +1,5 @@
 {
   "labels": {
-    "signUp": "Regisztráció",
-    "signIn": "Bejelentkezés",
     "upgrade": "Frissítés",
     "paste": "Beillesztés",
     "pasteAsPlaintext": "Beillesztés formázatlan szövegként",
@@ -74,7 +72,6 @@
     "arrowtype_elbowed": "Könyökös nyíl",
     "fontSize": "Betűméret",
     "fontFamily": "Betűkészlet család",
-    "addWatermark": "Add hozzá, hogy \"Excalidraw-val készült\"",
     "handDrawn": "Kézzel rajzolt",
     "normal": "Normál",
     "code": "Kód",
@@ -97,7 +94,6 @@
     "cartoonist": "Karikatúrás",
     "fileTitle": "Fájlnév",
     "colorPicker": "Színválasztó",
-    "canvasColors": "Rajzvászonon használt",
     "canvasBackground": "Vászon háttérszíne",
     "drawingCanvas": "Rajzvászon",
     "clearCanvas": "Rajzfelület törlése",
@@ -108,8 +104,6 @@
     "duplicateSelection": "Duplikálás",
     "untitled": "Névtelen",
     "name": "Név",
-    "yourName": "Neved",
-    "madeWithExcalidraw": "Excalidraw-val készült",
     "group": "Csoportosítás",
     "ungroup": "Csoportbontás",
     "collaborators": "Közreműködők",
@@ -286,12 +280,10 @@
     "couldNotCopyToClipboard": "Nem lehet a vágólapra másolni.",
     "decryptFailed": "Nem sikerült visszafejteni a titkosított adatot.",
     "uploadedSecurly": "A feltöltést végpontok közötti titkosítással biztosítottuk, ami azt jelenti, hogy egy harmadik fél nem tudja megnézni a tartalmát, beleértve az Excalidraw szervereit is.",
-    "loadSceneOverridePrompt": "A betöltött külső rajz felül fogja írnia meglévőt. Szeretnéd folytatni?",
     "collabStopOverridePrompt": "A munkamenet leállítása felül fogja írni az előzőleg helyben tárolt rajzot. Biztosan ezt akarod?\n(Ha meg akarod tartani a helyben tárolt rajzot, egyszerűen csak zárd be a böngésző fület)",
     "errorAddingToLibrary": "A tétel nem addható hozzá a könyvtárhoz",
     "errorRemovingFromLibrary": "A tétel nem távolítható el a könyvtárból",
     "confirmAddLibrary": "Ez a művelet {{numShapes}} formát fog hozzáadni a könyvtáradhoz. Biztos vagy benne?",
-    "imageDoesNotContainScene": "Úgy tűnik, hogy ez a kép nem tartalmaz jelenetadatokat. Engedélyezted a jelenetbeágyazást az exportálás során?",
     "cannotRestoreFromImage": "A jelenet visszaállítása nem sikerült ebből a kép fájlból",
     "invalidSceneUrl": "Nem sikerült importálni a jelenetet a megadott URL-ről. Rossz formátumú, vagy nem tartalmaz érvényes Excalidraw JSON-adatokat.",
     "resetLibrary": "Ezzel törlöd a könyvtárát. biztos vagy ebben?",
@@ -727,8 +719,7 @@
       "messageLimit": "Elérted az ingyenes csomag AI-korlátját. Több lehetőségért próbáld ki az Excalidraw+-t, vagy gyere vissza holnap.",
       "generalRateLimit": "Lassan a testtel, túl gyors vagy nekünk! Várj egy kicsit, mielőtt újra próbálkozol.",
       "messageLimitInputPlaceholder": "Elérted az üzenetkorlátot"
-    },
-    "upsellBtnLabel": "Frissítés Plus csomagra"
+    }
   },
   "quickSearch": {
     "placeholder": "Gyorskeresés"

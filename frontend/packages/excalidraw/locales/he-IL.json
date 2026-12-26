@@ -1,7 +1,5 @@
 {
   "labels": {
-    "signUp": "",
-    "signIn": "",
     "upgrade": "",
     "paste": "הדבקה",
     "pasteAsPlaintext": "הדבקה ללא עיצוב",
@@ -74,7 +72,6 @@
     "arrowtype_elbowed": "חץ זוויתי",
     "fontSize": "גודל גופן",
     "fontFamily": "גופן",
-    "addWatermark": "הוספת „נוצר באמצעות Excalidraw”",
     "handDrawn": "שרבוט",
     "normal": "רגיל",
     "code": "קוד",
@@ -97,7 +94,6 @@
     "cartoonist": "קריקטוריסט",
     "fileTitle": "שם קובץ",
     "colorPicker": "בורר צבעים",
-    "canvasColors": "בשימוש בקנבס",
     "canvasBackground": "רקע קנבס",
     "drawingCanvas": "קנבס ציור",
     "clearCanvas": "ניקוי הקנבס",
@@ -108,8 +104,6 @@
     "duplicateSelection": "שכפול",
     "untitled": "ללא כותרת",
     "name": "שם",
-    "yourName": "שמך",
-    "madeWithExcalidraw": "נוצר באמצעות Excalidraw",
     "group": "קיבוץ הבחירה",
     "ungroup": "פירוק קבוצה",
     "collaborators": "שותפים",
@@ -286,12 +280,10 @@
     "couldNotCopyToClipboard": "לא ניתן להעתיק ללוח.",
     "decryptFailed": "פענוח הצפנת הנתונים נכשל.",
     "uploadedSecurly": "ההעלאה אובטחה באמצעות הצפנה מקצה לקצה, פירוש הדבר שהשרת של Excalidraw וגורמי צד ג׳ לא יכולים לקרוא את התוכן.",
-    "loadSceneOverridePrompt": "טעינה של ציור חיצוני תחליף את התוכן הקיים שלך. האם תרצה להמשיך?",
     "collabStopOverridePrompt": "עצירת השיתוף תוביל למחיקת הציור הקודם ששמור מקומית בדפדפן. האם אתה בטוח?\n\n(אם תרצה לשמור את הציור המקומי, סגור את הטאב של הדפדפן במקום.)",
     "errorAddingToLibrary": "לא ניתן להוסיף פריט לספרייה",
     "errorRemovingFromLibrary": "לא ניתן להסיר פריט מהספריה",
     "confirmAddLibrary": "זה יוסיף {{numShapes}} צורה(ות) לספריה שלך. האם אתה בטוח?",
-    "imageDoesNotContainScene": "נראה שהתמונה לא מכילה מידע על הסצינה. האם אפשרת הטמעת מידע הסצינה בעת השמירה?",
     "cannotRestoreFromImage": "לא הצלחנו לשחזר את הסצנה מקובץ התמונה",
     "invalidSceneUrl": "ייבוא מידע סצנה מהקישור שסופק כשל. או שהוא משובש, או שאינו מכיל מידע של Excalidraw בפורמט JSON.",
     "resetLibrary": "פעולה זו תנקה את כל הספריה שלך. אתה בטוח?",
@@ -727,8 +719,7 @@
       "messageLimit": "הגעת למכסת השימוש ב־AI של התוכנית החינמית. נא לנסות את Excalidraw+‎ בשביל לקבל מכסה רחבה יותר, או לחזור מחר.",
       "generalRateLimit": "נא להאט את הקצב, אתה מהיר מדי עבורנו! אנא המתן רגע לפני שתנסה שוב.",
       "messageLimitInputPlaceholder": "הגעת למכסת ההודעות היומית"
-    },
-    "upsellBtnLabel": "שדרוג לגרסת Plus"
+    }
   },
   "quickSearch": {
     "placeholder": "חיפוש מהיר"

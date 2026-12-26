@@ -9,9 +9,9 @@ import { API } from "@excalidraw/excalidraw/tests/helpers/api";
 import { pointFrom } from "@excalidraw/math";
 import { vi } from "vitest";
 
-import * as utils from "../src";
+import * as utils from "../../scene/export";
 
-import type { ExportSceneConfig } from "../src";
+import type { ExportSceneConfig } from "../../scene/export";
 
 describe("exportScene: canvas", async () => {
   const EXPORT_PADDING = 10;

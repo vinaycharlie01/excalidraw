@@ -1,7 +1,5 @@
 {
   "labels": {
-    "signUp": "Registrieren",
-    "signIn": "Login",
     "upgrade": "Upgrade",
     "paste": "Einfügen",
     "pasteAsPlaintext": "Als unformatierten Text einfügen",
@@ -74,7 +72,6 @@
     "arrowtype_elbowed": "Abgewinkelter Pfeil",
     "fontSize": "Schriftgröße",
     "fontFamily": "Schriftfamilie",
-    "addWatermark": "\"Made with Excalidraw\" hinzufügen",
     "handDrawn": "Handgezeichnet",
     "normal": "Normal",
     "code": "Code",
@@ -97,7 +94,6 @@
     "cartoonist": "Karikaturist",
     "fileTitle": "Dateiname",
     "colorPicker": "Farbwähler",
-    "canvasColors": "Auf Zeichenfläche verwendet",
     "canvasBackground": "Zeichenflächenhintergrund",
     "drawingCanvas": "Zeichenfläche",
     "clearCanvas": "Zeichenfläche löschen",
@@ -108,8 +104,6 @@
     "duplicateSelection": "Duplizieren",
     "untitled": "Unbenannt",
     "name": "Name",
-    "yourName": "Dein Name",
-    "madeWithExcalidraw": "Made with Excalidraw",
     "group": "Auswahl gruppieren",
     "ungroup": "Gruppierung aufheben",
     "collaborators": "Mitarbeitende",
@@ -286,12 +280,10 @@
     "couldNotCopyToClipboard": "Kopieren in die Zwischenablage fehlgeschlagen.",
     "decryptFailed": "Daten konnten nicht entschlüsselt werden.",
     "uploadedSecurly": "Der Upload wurde mit Ende-zu-Ende-Verschlüsselung gespeichert. Weder Excalidraw noch Dritte können den Inhalt einsehen.",
-    "loadSceneOverridePrompt": "Das Laden einer externen Zeichnung ersetzt den vorhandenen Inhalt. Möchtest du fortfahren?",
     "collabStopOverridePrompt": "Das Stoppen der Sitzung wird deine vorherige, lokal gespeicherte Zeichnung überschreiben. Bist du dir sicher?\n\n(Wenn du deine lokale Zeichnung behalten möchtest, schließe stattdessen den Browser-Tab.)",
     "errorAddingToLibrary": "Das Element konnte nicht zur Bibliothek hinzugefügt werden",
     "errorRemovingFromLibrary": "Das Element konnte nicht aus der Bibliothek entfernt werden",
     "confirmAddLibrary": "Dies fügt {{numShapes}} Form(en) zu deiner Bibliothek hinzu. Bist du dir sicher?",
-    "imageDoesNotContainScene": "Dieses Bild scheint keine Szenendaten zu enthalten. Hast du das Einbetten der Szene beim Export aktiviert?",
     "cannotRestoreFromImage": "Die Zeichnung konnte aus dieser Bilddatei nicht wiederhergestellt werden",
     "invalidSceneUrl": "Die Szene konnte nicht von der angegebenen URL importiert werden. Die URL ist entweder fehlerhaft oder enthält keine gültigen Excalidraw-JSON-Daten.",
     "resetLibrary": "Dies löscht deine Bibliothek. Bist du sicher?",
@@ -727,8 +719,7 @@
       "messageLimit": "Du hast dein KI-Limit im kostenlosen Tarif erreicht. Probiere Excalidraw+ für mehr oder komme morgen wieder.",
       "generalRateLimit": "Nicht so schnell! Bitte warte einen Moment, bevor du es erneut versuchst.",
       "messageLimitInputPlaceholder": "Nachrichtenlimit erreicht"
-    },
-    "upsellBtnLabel": "Auf Plus upgraden"
+    }
   },
   "quickSearch": {
     "placeholder": "Schnellsuche"

@@ -52,10 +52,7 @@ importers:
         version: 3.1.0(supports-color@8.1.1)(vite@5.4.21(@types/node@22.13.10)(sass@1.85.1)(terser@5.39.0))
       '@vitest/coverage-v8':
         specifier: 3.0.7
-        version: 3.0.7(supports-color@8.1.1)(vitest@3.0.6)
-      '@vitest/ui':
-        specifier: 2.0.5
-        version: 2.0.5(vitest@3.0.6)
+        version: 3.0.7(supports-color@8.1.1)(vitest@3.0.6(@types/node@22.13.10)(jsdom@22.1.0(supports-color@8.1.1))(sass@1.85.1)(supports-color@8.1.1)(terser@5.39.0))
       dotenv:
         specifier: 16.0.1
         version: 16.0.1
@@ -124,16 +121,13 @@ importers:
         version: 4.2.0(rollup@4.34.9)(supports-color@8.1.1)(typescript@5.9.3)(vite@5.4.21(@types/node@22.13.10)(sass@1.85.1)(terser@5.39.0))
       vitest:
         specifier: 3.0.6
-        version: 3.0.6(@types/node@22.13.10)(@vitest/ui@2.0.5)(jsdom@22.1.0(supports-color@8.1.1))(sass@1.85.1)(supports-color@8.1.1)(terser@5.39.0)
+        version: 3.0.6(@types/node@22.13.10)(jsdom@22.1.0(supports-color@8.1.1))(sass@1.85.1)(supports-color@8.1.1)(terser@5.39.0)
       vitest-canvas-mock:
         specifier: 0.3.3
-        version: 0.3.3(vitest@3.0.6)
+        version: 0.3.3(vitest@3.0.6(@types/node@22.13.10)(jsdom@22.1.0(supports-color@8.1.1))(sass@1.85.1)(supports-color@8.1.1)(terser@5.39.0))
       wawoff2:
         specifier: 2.0.1
         version: 2.0.1
-      which:
-        specifier: 4.0.0
-        version: 4.0.0
 
   excalidraw-app:
     dependencies:
@@ -425,61 +419,6 @@ importers:
       roughjs:
         specifier: 4.6.4
         version: 4.6.4
-
-  packages/utils:
-    dependencies:
-      '@braintree/sanitize-url':
-        specifier: 6.0.2
-        version: 6.0.2
-      '@excalidraw/laser-pointer':
-        specifier: workspace:*
-        version: link:../laser-pointer
-      browser-fs-access:
-        specifier: 0.38.0
-        version: 0.38.0
-      crc-32:
-        specifier: 0.3.0
-        version: 0.3.0
-      pako:
-        specifier: 2.0.3
-        version: 2.0.3
-      perfect-freehand:
-        specifier: 1.2.0
-        version: 1.2.0
-      png-chunk-text:
-        specifier: 1.0.0
-        version: 1.0.0
-      png-chunks-extract:
-        specifier: 1.0.0
-        version: 1.0.0
-    devDependencies:
-      '@excalidraw/common':
-        specifier: workspace:*
-        version: link:../common
-      '@excalidraw/element':
-        specifier: workspace:*
-        version: link:../element
-      '@excalidraw/excalidraw':
-        specifier: workspace:*
-        version: link:../excalidraw
-      '@excalidraw/math':
-        specifier: workspace:*
-        version: link:../math
-      '@excalidraw/sloppy':
-        specifier: workspace:*
-        version: link:../sloppy
-      cross-env:
-        specifier: 7.0.3
-        version: 7.0.3
-      typescript:
-        specifier: 5.9.3
-        version: 5.9.3
-      wawoff2:
-        specifier: 2.0.1
-        version: 2.0.1
-      which:
-        specifier: 4.0.0
-        version: 4.0.0
 
 packages:
 
@@ -1656,9 +1595,6 @@ packages:
     resolution: {integrity: sha512-+1VkjdD0QBLPodGrJUeqarH8VAIvQODIbwh9XpP5Syisf7YoQgsJKPNFoqqLQlu+VQ/tVSshMR6loPMn8U+dPg==}
     engines: {node: '>=14'}
 
-  '@polka/url@1.0.0-next.28':
-    resolution: {integrity: sha512-8LduaNlMZGwdZ6qWrKlfa+2M4gahzFkprZiAt2TF8uS0qQgBizKXpXURqvTJ4WtmupWxaLqjRb2UCTe72mu+Aw==}
-
   '@radix-ui/number@1.1.1':
     resolution: {integrity: sha512-MkKCwxlXTgz6CFoJx3pCwn07GKp36+aZyu/u2Ln2VrA5DcdyCZkASEDBTd8x5whTQQL5CiYf4prXKLcgQdv29g==}
 
@@ -2760,9 +2696,6 @@ packages:
       vite:
         optional: true
 
-  '@vitest/pretty-format@2.0.5':
-    resolution: {integrity: sha512-h8k+1oWHfwTkyTkb9egzwNMfJAEx4veaPSnMeKbVSjp4euqGSbQlm5+6VHwTr7u4FJslVVsUG5nopCaAYdOmSQ==}
-
   '@vitest/pretty-format@3.0.6':
     resolution: {integrity: sha512-Zyctv3dbNL+67qtHfRnUE/k8qxduOamRfAL1BurEIQSyOEFffoMvx2pnDSSbKAAVxY0Ej2J/GH2dQKI0W2JyVg==}
 
@@ -2777,14 +2710,6 @@ packages:
 
   '@vitest/spy@3.0.6':
     resolution: {integrity: sha512-HfOGx/bXtjy24fDlTOpgiAEJbRfFxoX3zIGagCqACkFKKZ/TTOE6gYMKXlqecvxEndKFuNHcHqP081ggZ2yM0Q==}
-
-  '@vitest/ui@2.0.5':
-    resolution: {integrity: sha512-m+ZpVt/PVi/nbeRKEjdiYeoh0aOfI9zr3Ria9LO7V2PlMETtAXJS3uETEZkc8Be2oOl8mhd7Ew+5SRBXRYncNw==}
-    peerDependencies:
-      vitest: 2.0.5
-
-  '@vitest/utils@2.0.5':
-    resolution: {integrity: sha512-d8HKbqIcya+GR67mkZbrzhS5kKhtp8dQLcmRZLGTscGVg7yImT82cIrhtn2L8+VujWcy6KZweApgNmPsTAO/UQ==}
 
   '@vitest/utils@3.0.6':
     resolution: {integrity: sha512-18ktZpf4GQFTbf9jK543uspU03Q2qya7ZGya5yiZ0Gx0nnnalBvd5ZBislbl2EhLjM8A8rt4OilqKG7QwcGkvQ==}
@@ -3237,11 +3162,6 @@ packages:
 
   crelt@1.0.6:
     resolution: {integrity: sha512-VQ2MBenTq1fWZUH9DJNGti7kKv6EeAuYr3cLwxUWhIu1baTaXh4Ib5W2CqHVqib4/MqbYGJqiL3Zb8GJZr3l4g==}
-
-  cross-env@7.0.3:
-    resolution: {integrity: sha512-+/HKd6EgcQCJGh2PSjZuUitQBQynKor4wrFbRg4DtAgS1aWO+gU52xpH7M9ScGgXSYmAVS9bIJ8EzuaGw0oNAw==}
-    engines: {node: '>=10.14', npm: '>=6', yarn: '>=1'}
-    hasBin: true
 
   cross-fetch@3.1.5:
     resolution: {integrity: sha512-lvb1SBsI0Z7GDwmuid+mU3kWVBwTVUbe7S0H52yaaAdQOXq2YktTCZdlAcNKFzE6QtRz0snpw9bNiPeOIkkQvw==}
@@ -3748,9 +3668,6 @@ packages:
   fd-slicer@1.1.0:
     resolution: {integrity: sha512-cE1qsB/VwyQozZ+q1dGxR8LBYNZeofhEdUNGSMbQD3Gw2lAzX9Zb3uIU6Ebc/Fmyjo9AWWfnn0AUCHqtevs/8g==}
 
-  fflate@0.8.2:
-    resolution: {integrity: sha512-cPJU47OaAoCbg0pBvzsgpTPhmhqI5eJjh/JIu8tPj5q+T7iLvW/JAYUqmE7KOB4R1ZyEhzBaIQpQpardBF5z8A==}
-
   file-entry-cache@6.0.1:
     resolution: {integrity: sha512-7Gps/XWymbLk2QLYK4NzpMOrYjMhdIxXuIvy2QBsLE6ljuodKvdkWs/cpyJJ3CVIVpH0Oi1Hvg1ovbMzLdFBBg==}
     engines: {node: ^10.12.0 || >=12.0.0}
@@ -4126,10 +4043,6 @@ packages:
   isexe@2.0.0:
     resolution: {integrity: sha512-RHxMLp9lnKHGHRng9QFhRCMbYAcVpn69smSGcq3f36xjgVVWThj4qqLbTLlq7Ssj8B+fIQ1EuCEGI2lKsyQeIw==}
 
-  isexe@3.1.1:
-    resolution: {integrity: sha512-LpB/54B+/2J5hqQ7imZHfdU31OlgQqx7ZicVlkm9kzg9/w8GKLEcFfJl/t7DCEDueOyBAD6zCCwTO6Fzs0NoEQ==}
-    engines: {node: '>=16'}
-
   istanbul-lib-coverage@3.2.2:
     resolution: {integrity: sha512-O8dpsF+r0WV/8MNRKfnmrtCWhuKjxrq2w+jpzBL5UZKTi2LeVWnWOmWRxFlesJONmc+wLAGvKQZEOanko0LFTg==}
     engines: {node: '>=8'}
@@ -4393,10 +4306,6 @@ packages:
   moo-color@1.0.3:
     resolution: {integrity: sha512-i/+ZKXMDf6aqYtBhuOcej71YSlbjT3wCO/4H1j8rPvxDJEifdwgg5MaFyu6iYAT8GBZJg2z0dkgK4YMzvURALQ==}
 
-  mrmime@2.0.1:
-    resolution: {integrity: sha512-Y3wQdFg2Va6etvQ5I82yUhGdsKrcYox6p7FfL1LbK2J4V01F9TGlepTIhnK24t7koZibmg82KGglhA1XK5IsLQ==}
-    engines: {node: '>=10'}
-
   ms@2.1.2:
     resolution: {integrity: sha512-sGkPx+VjMtmA6MX27oA4FBFELFCZZ4S4XqeGOXCv68tT+jb3vk/RyaKWP0PTKyWtmLSM0b+adUTEvbs1PEaH2w==}
 
@@ -4578,9 +4487,6 @@ packages:
 
   pathe@0.2.0:
     resolution: {integrity: sha512-sTitTPYnn23esFR3RlqYBWn4c45WGeLcsKzQiUpXJAyfcWkolvlYpV8FLo7JishK946oQwMFUCHXQ9AjGPKExw==}
-
-  pathe@1.1.2:
-    resolution: {integrity: sha512-whLdWMYL2TwI08hn8/ZqAbrVemu0LNaNNJZX73O6qaIdCTfXutsLhMkjdENX0qhsQ9uIimo4/aQOmXkoon2nDQ==}
 
   pathe@2.0.3:
     resolution: {integrity: sha512-WUjGcAqP1gQacoQe+OBJsFA7Ld4DyXuUIjZ5cc75cLHvJ7dtNsTugphxIADwspS+AraAUePCKrSVtPLFj/F88w==}
@@ -4979,10 +4885,6 @@ packages:
     resolution: {integrity: sha512-bzyZ1e88w9O1iNJbKnOlvYTrWPDl46O1bG0D3XInv+9tkPrxrN8jUUTiFlDkkmKWgn1M6CfIA13SuGqOa9Korw==}
     engines: {node: '>=14'}
 
-  sirv@2.0.4:
-    resolution: {integrity: sha512-94Bdh3cC2PKrbgSOUqTiGPWVZeSiXfKOVZNJniWoqrWrRkB1CJzBU3NEbiTsPcYy1lDsANA/THzS+9WBiy5nfQ==}
-    engines: {node: '>= 10'}
-
   size-limit@9.0.0:
     resolution: {integrity: sha512-DrA7o2DeRN3s+vwCA9nn7Ck9Y4pn9t0GNUwQRpKqBtBmNkl6LA2s/NlNCdtKHrEkRTeYA1ZQ65mnYveo9rUqgA==}
     engines: {node: ^18.0.0 || >=20.0.0}
@@ -5171,10 +5073,6 @@ packages:
     resolution: {integrity: sha512-al6n+QEANGFOMf/dmUMsuS5/r9B06uwlyNjZZql/zv8J7ybHCgoihBNORZCY2mzUuAnomQa2JdhyHKzZxPCrFA==}
     engines: {node: ^18.0.0 || >=20.0.0}
 
-  tinyrainbow@1.2.0:
-    resolution: {integrity: sha512-weEDEq7Z5eTHPDh4xjX789+fHfF+P8boiFB+0vbWzpbnbsEr/GRaohi/uMKxg8RZMXnl1ItAi/IUHWMsjDV7kQ==}
-    engines: {node: '>=14.0.0'}
-
   tinyrainbow@2.0.0:
     resolution: {integrity: sha512-op4nsTR47R6p0vMUUoYl/a+ljLFVtlfaXkLQmqfLR1qHma1h/ysYk4hEXZ880bf2CYgTskvTa/e196Vd5dDQXw==}
     engines: {node: '>=14.0.0'}
@@ -5186,10 +5084,6 @@ packages:
   to-regex-range@5.0.1:
     resolution: {integrity: sha512-65P7iz6X5yEr1cwcgvQxbbIw7Uk3gOy5dIdtZ4rDveLqhrdJP+Li/Hx6tyK0NEb+2GCyneCMJiGqrADCSNk8sQ==}
     engines: {node: '>=8.0'}
-
-  totalist@3.0.1:
-    resolution: {integrity: sha512-sf4i37nQ2LBx4m3wB74y+ubopq6W/dIzXg0FDGjsYnZHVa1Da8FH853wlL2gtUhg+xJXjfk3kUZS3BRoQeoQBQ==}
-    engines: {node: '>=6'}
 
   tough-cookie@4.1.4:
     resolution: {integrity: sha512-Loo5UUvLD9ScZ6jh8beX1T6sO1w2/MpCRpEP7V280GKMVUQ0Jzar2U3UJPsrdbziLEMMhu3Ujnq//rhiFuIeag==}
@@ -5552,11 +5446,6 @@ packages:
   which@2.0.2:
     resolution: {integrity: sha512-BLI3Tl1TW3Pvl70l3yq3Y64i+awpwXqsGBYWkkqMtnbXgrMD+yj7rhW0kuEDxzJaYXGjEW5ogapKNMEKNMjibA==}
     engines: {node: '>= 8'}
-    hasBin: true
-
-  which@4.0.0:
-    resolution: {integrity: sha512-GlaYyEb07DPxYCKhKzplCWBJtvxZcZMrL+4UkrTSJHHPyZU4mYYTv3qaOe77H7EODLSSopAUFAc6W8U4yqvscg==}
-    engines: {node: ^16.13.0 || >=18.0.0}
     hasBin: true
 
   why-is-node-running@2.3.0:
@@ -6879,8 +6768,6 @@ snapshots:
   '@pkgjs/parseargs@0.11.0':
     optional: true
 
-  '@polka/url@1.0.0-next.28': {}
-
   '@radix-ui/number@1.1.1': {}
 
   '@radix-ui/primitive@1.1.3': {}
@@ -8032,7 +7919,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@vitest/coverage-v8@3.0.7(supports-color@8.1.1)(vitest@3.0.6)':
+  '@vitest/coverage-v8@3.0.7(supports-color@8.1.1)(vitest@3.0.6(@types/node@22.13.10)(jsdom@22.1.0(supports-color@8.1.1))(sass@1.85.1)(supports-color@8.1.1)(terser@5.39.0))':
     dependencies:
       '@ampproject/remapping': 2.3.0
       '@bcoe/v8-coverage': 1.0.2
@@ -8046,7 +7933,7 @@ snapshots:
       std-env: 3.8.0
       test-exclude: 7.0.1
       tinyrainbow: 2.0.0
-      vitest: 3.0.6(@types/node@22.13.10)(@vitest/ui@2.0.5)(jsdom@22.1.0(supports-color@8.1.1))(sass@1.85.1)(supports-color@8.1.1)(terser@5.39.0)
+      vitest: 3.0.6(@types/node@22.13.10)(jsdom@22.1.0(supports-color@8.1.1))(sass@1.85.1)(supports-color@8.1.1)(terser@5.39.0)
     transitivePeerDependencies:
       - supports-color
 
@@ -8064,10 +7951,6 @@ snapshots:
       magic-string: 0.30.17
     optionalDependencies:
       vite: 5.4.21(@types/node@22.13.10)(sass@1.85.1)(terser@5.39.0)
-
-  '@vitest/pretty-format@2.0.5':
-    dependencies:
-      tinyrainbow: 1.2.0
 
   '@vitest/pretty-format@3.0.6':
     dependencies:
@@ -8091,24 +7974,6 @@ snapshots:
   '@vitest/spy@3.0.6':
     dependencies:
       tinyspy: 3.0.2
-
-  '@vitest/ui@2.0.5(vitest@3.0.6)':
-    dependencies:
-      '@vitest/utils': 2.0.5
-      fast-glob: 3.3.3
-      fflate: 0.8.2
-      flatted: 3.3.3
-      pathe: 1.1.2
-      sirv: 2.0.4
-      tinyrainbow: 1.2.0
-      vitest: 3.0.6(@types/node@22.13.10)(@vitest/ui@2.0.5)(jsdom@22.1.0(supports-color@8.1.1))(sass@1.85.1)(supports-color@8.1.1)(terser@5.39.0)
-
-  '@vitest/utils@2.0.5':
-    dependencies:
-      '@vitest/pretty-format': 2.0.5
-      estree-walker: 3.0.3
-      loupe: 3.1.3
-      tinyrainbow: 1.2.0
 
   '@vitest/utils@3.0.6':
     dependencies:
@@ -8627,10 +8492,6 @@ snapshots:
   crc-32@0.3.0: {}
 
   crelt@1.0.6: {}
-
-  cross-env@7.0.3:
-    dependencies:
-      cross-spawn: 7.0.6
 
   cross-fetch@3.1.5:
     dependencies:
@@ -9326,8 +9187,6 @@ snapshots:
     dependencies:
       pend: 1.2.0
 
-  fflate@0.8.2: {}
-
   file-entry-cache@6.0.1:
     dependencies:
       flat-cache: 3.2.0
@@ -9718,8 +9577,6 @@ snapshots:
 
   isexe@2.0.0: {}
 
-  isexe@3.1.1: {}
-
   istanbul-lib-coverage@3.2.2: {}
 
   istanbul-lib-report@3.0.1:
@@ -9992,8 +9849,6 @@ snapshots:
     dependencies:
       color-name: 1.1.4
 
-  mrmime@2.0.1: {}
-
   ms@2.1.2: {}
 
   ms@2.1.3: {}
@@ -10169,8 +10024,6 @@ snapshots:
   path-type@4.0.0: {}
 
   pathe@0.2.0: {}
-
-  pathe@1.1.2: {}
 
   pathe@2.0.3: {}
 
@@ -10665,12 +10518,6 @@ snapshots:
 
   signal-exit@4.1.0: {}
 
-  sirv@2.0.4:
-    dependencies:
-      '@polka/url': 1.0.0-next.28
-      mrmime: 2.0.1
-      totalist: 3.0.1
-
   size-limit@9.0.0:
     dependencies:
       bytes-iec: 3.1.1
@@ -10900,8 +10747,6 @@ snapshots:
 
   tinypool@1.0.2: {}
 
-  tinyrainbow@1.2.0: {}
-
   tinyrainbow@2.0.0: {}
 
   tinyspy@3.0.2: {}
@@ -10909,8 +10754,6 @@ snapshots:
   to-regex-range@5.0.1:
     dependencies:
       is-number: 7.0.0
-
-  totalist@3.0.1: {}
 
   tough-cookie@4.1.4:
     dependencies:
@@ -11146,12 +10989,12 @@ snapshots:
       sass: 1.85.1
       terser: 5.39.0
 
-  vitest-canvas-mock@0.3.3(vitest@3.0.6):
+  vitest-canvas-mock@0.3.3(vitest@3.0.6(@types/node@22.13.10)(jsdom@22.1.0(supports-color@8.1.1))(sass@1.85.1)(supports-color@8.1.1)(terser@5.39.0)):
     dependencies:
       jest-canvas-mock: 2.5.2
-      vitest: 3.0.6(@types/node@22.13.10)(@vitest/ui@2.0.5)(jsdom@22.1.0(supports-color@8.1.1))(sass@1.85.1)(supports-color@8.1.1)(terser@5.39.0)
+      vitest: 3.0.6(@types/node@22.13.10)(jsdom@22.1.0(supports-color@8.1.1))(sass@1.85.1)(supports-color@8.1.1)(terser@5.39.0)
 
-  vitest@3.0.6(@types/node@22.13.10)(@vitest/ui@2.0.5)(jsdom@22.1.0(supports-color@8.1.1))(sass@1.85.1)(supports-color@8.1.1)(terser@5.39.0):
+  vitest@3.0.6(@types/node@22.13.10)(jsdom@22.1.0(supports-color@8.1.1))(sass@1.85.1)(supports-color@8.1.1)(terser@5.39.0):
     dependencies:
       '@vitest/expect': 3.0.6
       '@vitest/mocker': 3.0.6(vite@5.4.21(@types/node@22.13.10)(sass@1.85.1)(terser@5.39.0))
@@ -11175,7 +11018,6 @@ snapshots:
       why-is-node-running: 2.3.0
     optionalDependencies:
       '@types/node': 22.13.10
-      '@vitest/ui': 2.0.5(vitest@3.0.6)
       jsdom: 22.1.0(supports-color@8.1.1)
     transitivePeerDependencies:
       - less
@@ -11323,10 +11165,6 @@ snapshots:
   which@2.0.2:
     dependencies:
       isexe: 2.0.0
-
-  which@4.0.0:
-    dependencies:
-      isexe: 3.1.1
 
   why-is-node-running@2.3.0:
     dependencies:

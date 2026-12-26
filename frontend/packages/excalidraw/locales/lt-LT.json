@@ -1,7 +1,5 @@
 {
   "labels": {
-    "signUp": "",
-    "signIn": "",
     "upgrade": "",
     "paste": "Įklijuoti",
     "pasteAsPlaintext": "Įklijuoti kaip paprastą tekstą",
@@ -74,7 +72,6 @@
     "arrowtype_elbowed": "",
     "fontSize": "Šrifto dydis",
     "fontFamily": "Šriftas",
-    "addWatermark": "Sukurta su Excalidraw",
     "handDrawn": "Ranka rašytas",
     "normal": "Normalus",
     "code": "Kodas",
@@ -97,7 +94,6 @@
     "cartoonist": "Karikatūristas",
     "fileTitle": "Failo pavadinimas",
     "colorPicker": "Spalvos parinkiklis",
-    "canvasColors": "",
     "canvasBackground": "Drobės fonas",
     "drawingCanvas": "",
     "clearCanvas": "",
@@ -108,8 +104,6 @@
     "duplicateSelection": "",
     "untitled": "",
     "name": "",
-    "yourName": "Jūsų vardas",
-    "madeWithExcalidraw": "Sukurta su Excalidraw",
     "group": "Grupuoti pasirinkimą",
     "ungroup": "Išgrupuoti pasirinkimą",
     "collaborators": "Bendradarbiautojai",
@@ -286,12 +280,10 @@
     "couldNotCopyToClipboard": "",
     "decryptFailed": "",
     "uploadedSecurly": "",
-    "loadSceneOverridePrompt": "",
     "collabStopOverridePrompt": "Sesijos nutraukimas perrašys ankstesnį, lokaliai išsaugotą piešinį. Ar tikrai to nori?\n\n(Jei nori išlaikyti lokalų piešinį, tiesiog uždaryk naršyklės skirtuką.)",
     "errorAddingToLibrary": "Nepavyko įtraukti elemento į biblioteką",
     "errorRemovingFromLibrary": "Nepavyko pašalinti elemento iš bibliotekos",
     "confirmAddLibrary": "Tai įtrauks {{numShapes}} figūrą/-as į tavo biblioteką. Ar tikrai to nori?",
-    "imageDoesNotContainScene": "Panašu, jog šis paveiksliukas neturi scenos duomenų. Ar yra įjuntas scenos įtraukimas ekportavimo metu?",
     "cannotRestoreFromImage": "Nepavyko atstatyti scenos iš šio nuotraukos failo",
     "invalidSceneUrl": "Nepavyko suimportuoti scenos iš pateiktos nuorodos (URL). Ji arba blogai suformatuota, arba savyje neturi teisingų Excalidraw JSON duomenų.",
     "resetLibrary": "Tai išvalys tavo biblioteką. Ar tikrai to nori?",
@@ -727,8 +719,7 @@
       "messageLimit": "",
       "generalRateLimit": "",
       "messageLimitInputPlaceholder": ""
-    },
-    "upsellBtnLabel": ""
+    }
   },
   "quickSearch": {
     "placeholder": ""

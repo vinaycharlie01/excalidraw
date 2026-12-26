@@ -1,7 +1,5 @@
 {
   "labels": {
-    "signUp": "注册",
-    "signIn": "登录",
     "upgrade": "升级",
     "paste": "粘贴",
     "pasteAsPlaintext": "粘贴为纯文本",
@@ -74,7 +72,6 @@
     "arrowtype_elbowed": "拐角箭头",
     "fontSize": "字体大小",
     "fontFamily": "字体",
-    "addWatermark": "添加 “使用 Excalidraw 创建” 水印",
     "handDrawn": "手写",
     "normal": "普通",
     "code": "代码",
@@ -97,7 +94,6 @@
     "cartoonist": "漫画家",
     "fileTitle": "文件名",
     "colorPicker": "取色器",
-    "canvasColors": "画布上的",
     "canvasBackground": "画布背景",
     "drawingCanvas": "绘制 Canvas",
     "clearCanvas": "清除画布",
@@ -108,8 +104,6 @@
     "duplicateSelection": "复制",
     "untitled": "无标题",
     "name": "名字",
-    "yourName": "您的姓名",
-    "madeWithExcalidraw": "使用 Excalidraw 创建",
     "group": "编组",
     "ungroup": "解除编组",
     "collaborators": "协作者",
@@ -286,12 +280,10 @@
     "couldNotCopyToClipboard": "无法复制到剪贴板。",
     "decryptFailed": "无法解密数据。",
     "uploadedSecurly": "上传已被端到端加密保护，这意味着 Excalidraw 的服务器和第三方都无法读取内容。",
-    "loadSceneOverridePrompt": "加载外部绘图将取代您现有的内容。您想要继续吗？",
     "collabStopOverridePrompt": "停止会话将覆盖您先前本地存储的绘图。 您确定吗？\n\n(如果您想保持本地绘图，只需关闭浏览器选项卡。)",
     "errorAddingToLibrary": "无法将项目添加到素材库中",
     "errorRemovingFromLibrary": "无法从素材库中移除项目",
     "confirmAddLibrary": "这将添加 {{numShapes}} 个形状到您的素材库中。您确定吗？",
-    "imageDoesNotContainScene": "此图像似乎不包含任何画布数据。您是否在导出时启用了画布嵌入功能？",
     "cannotRestoreFromImage": "无法从此图像文件恢复画布",
     "invalidSceneUrl": "无法从提供的 URL 导入场景。它或者格式不正确，或者不包含有效的 Excalidraw JSON 数据。",
     "resetLibrary": "这将会清除你的素材库。你确定要这么做吗？",
@@ -727,8 +719,7 @@
       "messageLimit": "您已达到免费版的 AI 使用上限。请尝试 Excalidraw+ 获取更多额度，或明天再试。",
       "generalRateLimit": "慢点慢点，您的手速太快了！请稍候再试。",
       "messageLimitInputPlaceholder": "您已达到消息上限"
-    },
-    "upsellBtnLabel": "升级到 Plus"
+    }
   },
   "quickSearch": {
     "placeholder": "快速搜索"

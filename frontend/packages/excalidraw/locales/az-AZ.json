@@ -1,7 +1,5 @@
 {
   "labels": {
-    "signUp": "Qeydiyyat",
-    "signIn": "Daxil ol",
     "upgrade": "",
     "paste": "Yapışdır",
     "pasteAsPlaintext": "Düz mətn kimi yapışdırın",
@@ -74,7 +72,6 @@
     "arrowtype_elbowed": "Dirsəkli ox",
     "fontSize": "Şrift ölçüsü",
     "fontFamily": "Şrift qrupu",
-    "addWatermark": "\"Made with Excalidraw\" əlavə et",
     "handDrawn": "Əllə çəkilmiş",
     "normal": "Normal",
     "code": "Kod",
@@ -97,7 +94,6 @@
     "cartoonist": "Karikaturaçı",
     "fileTitle": "Fayl adı",
     "colorPicker": "Rəng seçən",
-    "canvasColors": "Kanvas üzərində istifadə olunur",
     "canvasBackground": "Kanvas arxa fonu",
     "drawingCanvas": "Kanvas çəkmək",
     "clearCanvas": "Lövhəni təmizlə",
@@ -108,8 +104,6 @@
     "duplicateSelection": "Dublikat",
     "untitled": "Başlıqsız",
     "name": "Ad",
-    "yourName": "Adınız",
-    "madeWithExcalidraw": "Excalidraw ilə hazırlanmışdır",
     "group": "Qrup şəklində seçim",
     "ungroup": "Qrupsuz seçim",
     "collaborators": "Əməkdaşlar",
@@ -286,12 +280,10 @@
     "couldNotCopyToClipboard": "Kopyalana bilmədi.",
     "decryptFailed": "Məlumatın şifrəsini açmaq mümkün olmadı.",
     "uploadedSecurly": "Yükləmə end-to-end şifrələmə texnologiyası ilə qorunub, yəni Excalidraw serveri və üçüncü tərəflər məzmunu oxuya bilməz.",
-    "loadSceneOverridePrompt": "Xarici rəsmin yüklənməsi mövcud məzmununuzu əvəz edəcək. Davam etmək istəyirsiniz?",
     "collabStopOverridePrompt": "Sessiyanın dayandırılması əvvəlki, yerli olaraq saxlanılan çertyojunuzun üzərinə yazılacaq. Əminsiniz?",
     "errorAddingToLibrary": "Kitabxanaya əlavə etmək mümkün olmadı",
     "errorRemovingFromLibrary": "Kitabxanadan silmək mümkün olmadı",
     "confirmAddLibrary": "Bu, kitabxananıza {{numShapes}} forma əlavə edəcək. Əminsiniz?",
-    "imageDoesNotContainScene": "Bu təsvirdə heç bir səhnə məlumatı yoxdur. İxrac zamanı səhnə yerləşdirməni aktiv etmisiniz?",
     "cannotRestoreFromImage": "Səhnəni bu şəkil faylından bərpa etmək mümkün olmadı",
     "invalidSceneUrl": "",
     "resetLibrary": "",
@@ -727,8 +719,7 @@
       "messageLimit": "",
       "generalRateLimit": "",
       "messageLimitInputPlaceholder": ""
-    },
-    "upsellBtnLabel": ""
+    }
   },
   "quickSearch": {
     "placeholder": ""

@@ -91,7 +91,7 @@ The account pays for what everyone on the server asks. An address can make 100 r
 
 ## Not replaced
 
-Excalidraw+ is a separate product, and the app only links to it. "Export to Excalidraw+" is gone, since it needs Excalidraw's own Firebase. The app loads nothing from other servers by itself, analytics included.
+Excalidraw+ is a separate product. Its export and the links that advertise it are gone from the app. The app loads nothing from other servers by itself, analytics included.
 
 ## Architecture
 

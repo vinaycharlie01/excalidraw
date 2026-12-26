@@ -1,7 +1,5 @@
 {
   "labels": {
-    "signUp": "ثبت‌نام",
-    "signIn": "ورود",
     "upgrade": "ارتقا",
     "paste": "جایگذاری",
     "pasteAsPlaintext": "جایگذاری به عنوان متن ساده",
@@ -74,7 +72,6 @@
     "arrowtype_elbowed": "پیکان گوشه‌دار",
     "fontSize": "اندازه قلم",
     "fontFamily": "نوع قلم",
-    "addWatermark": "\"ساخته شده با Excalidraw\" را اضافه کن",
     "handDrawn": "دست‌نویس",
     "normal": "عادی",
     "code": "کد",
@@ -97,7 +94,6 @@
     "cartoonist": "کارتونیست",
     "fileTitle": "نام فایل",
     "colorPicker": "انتخابگر رنگ",
-    "canvasColors": "اسنفاده شده در بوم",
     "canvasBackground": "پس‌زمینه بوم",
     "drawingCanvas": "بوم نقاشی",
     "clearCanvas": "پاکسازی بوم",
@@ -108,8 +104,6 @@
     "duplicateSelection": "تکراری",
     "untitled": "بدون عنوان",
     "name": "نام",
-    "yourName": "نام شما",
-    "madeWithExcalidraw": "ساخته شده با Excalidraw",
     "group": "گروهبندی انتخابها",
     "ungroup": "حذف گروهبندی انتخابها",
     "collaborators": "همکاران",
@@ -286,12 +280,10 @@
     "couldNotCopyToClipboard": "در بریده‌دان رونویسی نشد.",
     "decryptFailed": "رمزگشایی داده ها امکان‌پذیر نیست.",
     "uploadedSecurly": "آپلود با رمزگذاری دو طرفه انجام میشود، به این معنی که سرور Excalidraw و اشخاص ثالث نمی توانند مطالب شما را بخوانند.",
-    "loadSceneOverridePrompt": "بارگزاری یک طرح خارجی محتوای فعلی رو از بین میبرد. آیا میخواهید ادامه دهید؟",
     "collabStopOverridePrompt": "با توقف بوم نقاشی، نقشه قبلی و ذخیره شده محلی شما را بازنویسی می کند. مطمئنی؟\n\n(اگر می خواهید نقاشی محلی خود را حفظ کنید، به سادگی برگه مرورگر را ببندید.)",
     "errorAddingToLibrary": "مورد به کتابخانه اضافه نشد",
     "errorRemovingFromLibrary": "مورد از کتابخانه حذف نشد",
     "confirmAddLibrary": "{{numShapes}} از اشکال به کتابخانه شما اضافه خواهد شد. مطمئن هستید؟",
-    "imageDoesNotContainScene": "به نظر نمی رسد این تصویر حاوی داده های بوم نقاشی باشد. آیا جاسازی صحنه را در حین خروجی فعال کرده اید?",
     "cannotRestoreFromImage": "صحنه را نمی توان از این فایل تصویری بازیابی کرد",
     "invalidSceneUrl": "بوم نقاشی از آدرس ارائه شده وارد نشد. این یا نادرست است، یا حاوی داده Excalidraw JSON معتبر نیست.",
     "resetLibrary": "ین کار کل صفحه را پاک میکند. آیا مطمئنید?",
@@ -727,8 +719,7 @@
       "messageLimit": "به سقف استفاده از هوش مصنوعی در طرح رایگان رسیده‌اید. برای استفاده بیشتر Excalidraw+‎ را امتحان کنید یا فردا برگردید.",
       "generalRateLimit": "کمی آهسته‌تر! شما برای ما زیادی سریع هستید. لطفاً پیش از تلاش دوباره کمی صبر کنید.",
       "messageLimitInputPlaceholder": "به سقف تعداد پیام‌هایتان رسیده‌اید"
-    },
-    "upsellBtnLabel": "ارتقا به Plus"
+    }
   },
   "quickSearch": {
     "placeholder": "جستجو فوری"

@@ -1,7 +1,5 @@
 {
   "labels": {
-    "signUp": "أنشئ حسابًا",
-    "signIn": "سجّل الدخول",
     "upgrade": "ترقية",
     "paste": "لصق",
     "pasteAsPlaintext": "اللصق كنص عادي",
@@ -74,7 +72,6 @@
     "arrowtype_elbowed": "سهم زاوي",
     "fontSize": "حجم الخط",
     "fontFamily": "نوع الخط",
-    "addWatermark": "إضافة \"مصنوعة بواسطة Excalidraw\"",
     "handDrawn": "رسم باليد",
     "normal": "عادي",
     "code": "رمز",
@@ -97,7 +94,6 @@
     "cartoonist": "كرتوني",
     "fileTitle": "اسم الملف",
     "colorPicker": "منتقي اللون",
-    "canvasColors": "تستخدم على القماش",
     "canvasBackground": "خلفية اللوحة",
     "drawingCanvas": "لوحة الرسم",
     "clearCanvas": "مسح اللوحة",
@@ -108,8 +104,6 @@
     "duplicateSelection": "تكرار",
     "untitled": "غير معنون",
     "name": "الاسم",
-    "yourName": "اسمك",
-    "madeWithExcalidraw": "مصنوعة بواسطة Excalidraw",
     "group": "تحديد مجموعة",
     "ungroup": "إلغاء تحديد مجموعة",
     "collaborators": "المتعاونون",
@@ -286,12 +280,10 @@
     "couldNotCopyToClipboard": "تعذر النسخ إلى الحافظة.",
     "decryptFailed": "تعذر فك تشفير البيانات.",
     "uploadedSecurly": "تم تأمين التحميل بتشفير النهاية إلى النهاية، مما يعني أن خادم Excalidraw والأطراف الثالثة لا يمكنها قراءة المحتوى.",
-    "loadSceneOverridePrompt": "تحميل الرسم الخارجي سيحل محل المحتوى الموجود لديك. هل ترغب في المتابعة؟",
     "collabStopOverridePrompt": "إيقاف الجلسة سيؤدي إلى الكتابة فوق رسومك السابقة المخزنة داخليًا. هل أنت متأكد؟\n\n(إذا كنت ترغب في الاحتفاظ برسمك المخزن داخليًا، أغلق علامة تبويب المتصفح بدلاً من ذلك.)",
     "errorAddingToLibrary": "تعذر إضافة العنصر إلى المكتبة",
     "errorRemovingFromLibrary": "تعذر إزالة العنصر من المكتبة",
     "confirmAddLibrary": "هذا سيضيف {{numShapes}} شكل إلى مكتبتك. هل أنت متأكد؟",
-    "imageDoesNotContainScene": "يبدو أن هذه الصورة لا تحتوي على أي بيانات مشهد. هل قمت بتمكين تضمين المشهد أثناء التصدير؟",
     "cannotRestoreFromImage": "تعذر استعادة المشهد من ملف الصورة",
     "invalidSceneUrl": "تعذر استيراد المشهد من عنوان URL المتوفر. إما أنها مشوهة، أو لا تحتوي على بيانات Excalidraw JSON صالحة.",
     "resetLibrary": "هذا سيؤدي إلى مسح مكتبتك. هل أنت متأكد؟",
@@ -727,8 +719,7 @@
       "messageLimit": "لقد بلغت حد استخدام الذكاء الاصطناعي في الخطة المجانية. جرّب Excalidraw+‎ للحصول على المزيد، أو عُد غدًا.",
       "generalRateLimit": "تمهّل قليلًا، فأنت أسرع مما نستطيع مجاراته! يُرجى الانتظار لحظة قبل المحاولة مرة أخرى.",
       "messageLimitInputPlaceholder": "لقد بلغت الحد الأقصى للرسائل"
-    },
-    "upsellBtnLabel": "الترقية إلى Plus"
+    }
   },
   "quickSearch": {
     "placeholder": "بحث سريع"

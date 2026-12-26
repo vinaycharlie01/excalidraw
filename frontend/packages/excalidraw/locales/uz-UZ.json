@@ -1,7 +1,5 @@
 {
   "labels": {
-    "signUp": "",
-    "signIn": "",
     "upgrade": "",
     "paste": "",
     "pasteAsPlaintext": "",
@@ -74,7 +72,6 @@
     "arrowtype_elbowed": "",
     "fontSize": "",
     "fontFamily": "",
-    "addWatermark": "",
     "handDrawn": "",
     "normal": "",
     "code": "",
@@ -97,7 +94,6 @@
     "cartoonist": "",
     "fileTitle": "",
     "colorPicker": "",
-    "canvasColors": "",
     "canvasBackground": "",
     "drawingCanvas": "",
     "clearCanvas": "",
@@ -108,8 +104,6 @@
     "duplicateSelection": "",
     "untitled": "",
     "name": "",
-    "yourName": "",
-    "madeWithExcalidraw": "",
     "group": "",
     "ungroup": "",
     "collaborators": "",
@@ -286,12 +280,10 @@
     "couldNotCopyToClipboard": "",
     "decryptFailed": "",
     "uploadedSecurly": "",
-    "loadSceneOverridePrompt": "",
     "collabStopOverridePrompt": "",
     "errorAddingToLibrary": "",
     "errorRemovingFromLibrary": "",
     "confirmAddLibrary": "",
-    "imageDoesNotContainScene": "",
     "cannotRestoreFromImage": "",
     "invalidSceneUrl": "",
     "resetLibrary": "",
@@ -727,8 +719,7 @@
       "messageLimit": "",
       "generalRateLimit": "",
       "messageLimitInputPlaceholder": ""
-    },
-    "upsellBtnLabel": ""
+    }
   },
   "quickSearch": {
     "placeholder": ""

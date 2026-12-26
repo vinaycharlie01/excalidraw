@@ -1,7 +1,5 @@
 {
   "labels": {
-    "signUp": "新規登録",
-    "signIn": "ログイン",
     "upgrade": "アップグレード",
     "paste": "貼り付け",
     "pasteAsPlaintext": "書式なしテキストとして貼り付け",
@@ -74,7 +72,6 @@
     "arrowtype_elbowed": "折れ線矢印",
     "fontSize": "フォントの大きさ",
     "fontFamily": "フォントの種類",
-    "addWatermark": "\"Made with Excalidraw\"と表示",
     "handDrawn": "手描き風",
     "normal": "普通",
     "code": "コード",
@@ -97,7 +94,6 @@
     "cartoonist": "漫画家",
     "fileTitle": "ファイル名",
     "colorPicker": "カラーピッカー",
-    "canvasColors": "キャンバス上で使用",
     "canvasBackground": "キャンバスの背景",
     "drawingCanvas": "キャンバスの描画",
     "clearCanvas": "キャンバスを消去",
@@ -108,8 +104,6 @@
     "duplicateSelection": "複製",
     "untitled": "無題",
     "name": "名前",
-    "yourName": "あなたの名前",
-    "madeWithExcalidraw": "Excalidrawで作成",
     "group": "グループ化",
     "ungroup": "グループ化を解除",
     "collaborators": "共同編集者",
@@ -286,12 +280,10 @@
     "couldNotCopyToClipboard": "クリップボードにコピーできませんでした。",
     "decryptFailed": "データを復号できませんでした。",
     "uploadedSecurly": "データのアップロードはエンドツーエンド暗号化によって保護されています。Excalidrawサーバーと第三者はデータの内容を見ることができません。",
-    "loadSceneOverridePrompt": "外部の描画データを読み込むと、既存の描画内容が置き換わります。続行しますか？",
     "collabStopOverridePrompt": "セッションを停止すると、ローカルに保存されている図が上書きされます。本当によろしいですか？\n\n(ローカルの図を保持したい場合は、セッションを停止せずにブラウザーのタブを閉じてください。)",
     "errorAddingToLibrary": "アイテムをライブラリに追加できませんでした",
     "errorRemovingFromLibrary": "ライブラリからアイテムを削除できませんでした",
     "confirmAddLibrary": "{{numShapes}} 個の図形をライブラリに追加します。よろしいですか？",
-    "imageDoesNotContainScene": "この画像にはシーンデータが含まれていないようです。エクスポート時にシーンの埋め込みを有効にしましたか？",
     "cannotRestoreFromImage": "このイメージファイルからシーンを復元できませんでした",
     "invalidSceneUrl": "指定された URL からシーンをインポートできませんでした。不正な形式であるか、有効な Excalidraw JSON データが含まれていません。",
     "resetLibrary": "ライブラリを消去します。本当によろしいですか？",
@@ -727,8 +719,7 @@
       "messageLimit": "無料プランのAI利用上限に達しました。Excalidraw+をお試しいただくか、また明日ご利用ください。",
       "generalRateLimit": "操作が速すぎたようです。もう少し待ってから再度お試しください。",
       "messageLimitInputPlaceholder": "メッセージの送信上限に達しました"
-    },
-    "upsellBtnLabel": "Plusにアップグレード"
+    }
   },
   "quickSearch": {
     "placeholder": "クイック検索"
