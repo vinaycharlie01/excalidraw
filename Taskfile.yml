@@ -13,10 +13,41 @@ tasks:
       - task --list
 
   build:
-    desc: Build bin/excalidraw
+    desc: Build bin/excalidraw and bin/excalidraw-server
     cmds:
       - go build ./...
-      - go build -trimpath -ldflags "-s -w" -o bin/ ./cmd/excalidraw
+      - go build -trimpath -ldflags "-s -w" -o bin/ ./cmd/...
+
+  build-app:
+    desc: Build the React app for excalidraw-server, into excalidraw-app/build
+    env:
+      VITE_APP_BACKEND_V2_GET_URL: /api/v2/
+      VITE_APP_BACKEND_V2_POST_URL: /api/v2/post/
+      VITE_APP_STORAGE_URL: /api/v1
+      VITE_APP_WS_SERVER_URL: /
+    cmds:
+      - pnpm --filter excalidraw-app build:app:docker
+
+  serve:
+    desc: Build everything and serve it on http://localhost:3002
+    deps: [build, build-app]
+    cmds:
+      - bin/excalidraw-server -app excalidraw-app/build {{.CLI_ARGS}}
+
+  dev-server:
+    desc: Run the backend for the app started by "task dev-app"
+    cmds:
+      - go run ./cmd/excalidraw-server -v -allow-origins http://localhost:3001 {{.CLI_ARGS}}
+
+  dev-app:
+    desc: Run the React app with live reload on http://localhost:3001
+    env:
+      VITE_APP_BACKEND_V2_GET_URL: http://localhost:3002/api/v2/
+      VITE_APP_BACKEND_V2_POST_URL: http://localhost:3002/api/v2/post/
+      VITE_APP_STORAGE_URL: http://localhost:3002/api/v1
+      VITE_APP_WS_SERVER_URL: http://localhost:3002
+    cmds:
+      - pnpm start
 
   test:
     desc: Run the Go tests, parity fixtures included

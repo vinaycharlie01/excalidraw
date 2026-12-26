@@ -1,6 +1,42 @@
-# Go port
+# Go backend
 
-Excalidraw's TypeScript is being ported to Go, one package at a time, from the innermost outwards. The TypeScript stays in the tree as the reference until the port of everything that depends on it is finished.
+The editor and the web app stay in TypeScript and React. What runs outside of the browser is Go:
+
+- `excalidraw-server` serves the web app, and is the backend for its share links, rooms, images and live collaboration. It takes the place of Firebase, `json.excalidraw.com`, `excalidraw-room` and nginx.
+- `excalidraw` turns drawings into SVG images on the command line, and the server does so over HTTP.
+
+## Run it
+
+```sh
+task serve        # build everything, then http://localhost:3002
+task dev-server   # or, for development: the backend,
+task dev-app      # and the app with live reload on http://localhost:3001
+```
+
+Or in a container, with `Dockerfile.server`. `bin/excalidraw-server -h` lists the options. Browsers only encrypt on `https://` and `localhost`, so put a proxy with a certificate in front of the server to use it from other computers.
+
+The web app uses the server when it is built with `VITE_APP_STORAGE_URL`, as `task build-app` does. Without it, rooms and images go to Firebase as before.
+
+## HTTP interface
+
+Everything except the export is encrypted in the browser. The key is only in the link, after `#`, which browsers don't send.
+
+| Request | Does |
+| --- | --- |
+| `POST /api/v2/post/` | Stores a shared drawing; answers `{"id": …}` |
+| `GET /api/v2/{id}` | Returns it |
+| `GET /api/v1/rooms/{room}/scene` | Returns the drawing of a room, with its version as `ETag` |
+| `PUT /api/v1/rooms/{room}/scene` | Replaces it. Needs `If-Match` with the version, or `If-None-Match: *` for a new room; answers 412 if someone else was faster |
+| `GET`, `PUT /api/v1/files/{rooms,shareLinks}/{owner}/{id}` | An image of a room or a shared drawing |
+| `POST /api/v1/export/svg` | Turns the `.excalidraw` file in the body into an image. Options: `dark`, `transparent`, `background`, `frame`, `noFonts`, `padding`, `scale`, `width`, `height`, `side`, `maxSide` |
+| `/socket.io/` | Live collaboration, over WebSocket |
+| `GET /healthz` | Answers `ok` |
+
+As with Firebase, whoever knows the id of a room can write to it. There are no accounts and no limit on how much is stored, so don't open the server to the internet without a proxy that limits requests.
+
+Data is in files under `-data`. Only one server can use the folder, and all members of a room must be on the same server.
+
+Not replaced, and used by the web app as before: the library site, Excalidraw+, the AI features, and the CDN and analytics addresses in `index.html`.
 
 ## Architecture
 
@@ -11,20 +47,16 @@ Hexagonal; dependencies point inwards only.
 | `internal/domain/*` | Geometry, sketching, elements. Pure: no I/O, no context | domain |
 | `internal/port` | Incoming and outgoing interfaces | domain |
 | `internal/service` | Use cases | domain, port |
-| `internal/adapter/primary/*` | Ways in: the command line so far | port, domain |
-| `internal/adapter/secondary/*` | Ways out: the fonts so far | port, domain |
+| `internal/adapter/primary/*` | Ways in: command line (`cli`), HTTP (`web`), collaboration (`socketio`) | port, domain |
+| `internal/adapter/secondary/*` | Ways out: fonts (`fonts`), files (`disk`) | port, domain |
 | `cmd/*` | Composition roots | everything |
 
-## What works
-
-`task build` makes `bin/excalidraw`, which turns a drawing into an SVG image without a browser:
+## Export from the command line
 
 ```sh
 bin/excalidraw export -o drawing.svg drawing.excalidraw
 bin/excalidraw export -dark -scale 2 - < drawing.excalidraw > drawing.svg
 ```
-
-There is no editor yet.
 
 ## Parity
 
@@ -52,19 +84,6 @@ Other deliberate differences:
 
 Not in the SVG export yet: web pages in `iframe`s, and the drawing itself as metadata (`exportEmbedScene`). Metadata of fonts that the host app registers is not supported either.
 
-## Status
+## What is ported
 
-Sizes are lines of TypeScript without tests.
-
-| Original | Lines | Port | Status |
-| --- | --: | --- | --- |
-| `packages/math` | 2,617 | `internal/domain/geom`, `jsnum` | done |
-| `packages/fractional-indexing` | 322 | `internal/domain/fracindex` | done |
-| `packages/laser-pointer` | 529 | `internal/domain/laser` | done |
-| `packages/sloppy` | 2,973 | `internal/domain/rough` | shapes done; canvas and SVG output open |
-| `packages/common` | 4,197 | `internal/domain/color`, `font`, `link` | colors, font metrics and links done; the rest open |
-| `packages/element` | 38,139 | `internal/domain/element`, `freehand`, `text` | shapes, arrowheads, bounds, paths, sticky-note outlines, text measuring and wrapping done; the rest open |
-| `packages/history` | 3,660 |  | open |
-| `packages/utils` | 20 |  | open |
-| `packages/excalidraw` | 109,758 | `internal/domain/drawing`, `export`, `internal/adapter/secondary/fonts` | reading files and SVG export done, except as noted above; the rest, including the editor, open |
-| `excalidraw-app` | 7,841 |  | open |
+Only what the backend needs: `packages/math`, `fractional-indexing`, `laser-pointer`, the shapes of `sloppy`, and the parts of `common`, `element` and `excalidraw` that read a file and draw it. The rest runs in the browser and stays in TypeScript.

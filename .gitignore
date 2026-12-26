@@ -28,3 +28,4 @@ meta*.json
 
 # Go port
 /bin/
+/data/

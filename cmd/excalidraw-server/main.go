@@ -1,0 +1,118 @@
+// Command excalidraw-server serves the Excalidraw web app, and is the backend
+// for its share links and live collaboration. This file is the composition
+// root: it is the only place that knows which adapters stand behind the ports.
+package main
+
+import (
+	"context"
+	"errors"
+	"flag"
+	"fmt"
+	"io/fs"
+	"log/slog"
+	"net"
+	"net/http"
+	"os"
+	"os/signal"
+	"path/filepath"
+	"strings"
+	"syscall"
+	"time"
+
+	"github.com/vinaycharlie01/excalidraw/internal/adapter/primary/socketio"
+	"github.com/vinaycharlie01/excalidraw/internal/adapter/primary/web"
+	"github.com/vinaycharlie01/excalidraw/internal/adapter/secondary/disk"
+	"github.com/vinaycharlie01/excalidraw/internal/adapter/secondary/fonts"
+	"github.com/vinaycharlie01/excalidraw/internal/service"
+	fontfiles "github.com/vinaycharlie01/excalidraw/packages/excalidraw/fonts"
+)
+
+const (
+	headerTimeout   = 10 * time.Second
+	requestTimeout  = 2 * time.Minute
+	shutdownTimeout = 10 * time.Second
+)
+
+func main() {
+	if err := run(); err != nil {
+		fmt.Fprintln(os.Stderr, "excalidraw-server:", err)
+		os.Exit(1)
+	}
+}
+
+func run() error {
+	addr := flag.String("addr", "127.0.0.1:3002", "`address` to listen on; :3002 to be reachable from other computers")
+	data := flag.String("data", "data", "`folder` for shared drawings, rooms and images")
+	appFolder := flag.String("app", "", "`folder` of the built web app; without it, only the backend runs")
+	allow := flag.String("allow-origins", "", "comma-separated `origins` of other sites that may use the backend")
+	verbose := flag.Bool("v", false, "log connections")
+	flag.Parse()
+
+	level := slog.LevelInfo
+	if *verbose {
+		level = slog.LevelDebug
+	}
+	log := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: level}))
+
+	var app fs.FS
+	if *appFolder != "" {
+		if _, err := os.Stat(filepath.Join(*appFolder, "index.html")); err != nil {
+			return fmt.Errorf("the web app isn't built: %w", err)
+		}
+		app = os.DirFS(*appFolder)
+	}
+	var origins []string
+	for origin := range strings.SplitSeq(*allow, ",") {
+		if origin = strings.TrimSuffix(strings.TrimSpace(origin), "/"); origin != "" {
+			origins = append(origins, origin)
+		}
+	}
+	blobs, err := disk.Open(*data)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = blobs.Close() }()
+	f, err := fonts.New(fontfiles.Files)
+	if err != nil {
+		return err
+	}
+
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	srv := &http.Server{
+		Addr: *addr,
+		Handler: web.New(web.Config{
+			Storage:  service.NewStorage(blobs),
+			Exporter: service.NewExporter(f, time.Now),
+			Relay:    socketio.New(service.NewRelay(), origins, log),
+			App:      app,
+			Origins:  origins,
+			Log:      log,
+		}),
+		ReadHeaderTimeout: headerTimeout,
+		ReadTimeout:       requestTimeout,
+		WriteTimeout:      requestTimeout,
+		IdleTimeout:       requestTimeout,
+	}
+	// ends the open WebSockets, which Shutdown doesn't know of
+	connections, disconnect := context.WithCancel(context.Background())
+	defer disconnect()
+	srv.BaseContext = func(net.Listener) context.Context { return connections }
+	srv.RegisterOnShutdown(disconnect)
+
+	failed := make(chan error, 1)
+	go func() { failed <- srv.ListenAndServe() }()
+	log.Info("listening", "address", *addr, "data", *data, "app", *appFolder)
+	select {
+	case err := <-failed:
+		return err
+	case <-ctx.Done():
+	}
+	stop()
+	deadline, cancel := context.WithTimeout(context.Background(), shutdownTimeout)
+	defer cancel()
+	if err := srv.Shutdown(deadline); err != nil && !errors.Is(err, context.DeadlineExceeded) {
+		return err
+	}
+	return nil
+}

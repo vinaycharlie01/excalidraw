@@ -14,6 +14,7 @@ ignore (
 
 require (
 	github.com/andybalholm/brotli v1.3.0
+	github.com/coder/websocket v1.8.17
 	github.com/go-text/typesetting v0.3.5
 	golang.org/x/text v0.45.0
 )
