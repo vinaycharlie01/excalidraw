@@ -89,7 +89,7 @@ import {
   loadFiles,
   loadRoomScene,
   saveRoomScene,
-} from "../roomStorage";
+} from "../roomData";
 import { ports } from "../../ports";
 
 import { getSyncableElements } from "../../domain/syncable";
@@ -117,10 +117,10 @@ export const isOfflineAtom = atom(
 
 const OFFLINE_STATUS_DEBOUNCE_TIMEOUT = 1000;
 /**
- * A save to storage is queued up to `SYNC_FULL_SCENE_INTERVAL_MS` after a
+ * A save to the server is queued up to `SYNC_FULL_SCENE_INTERVAL_MS` after a
  * change. This is the extra time allowed for the save itself to finish.
  */
-const STORAGE_SAVE_MARGIN = 5000;
+const SERVER_SAVE_MARGIN = 5000;
 
 interface CollabState {
   errorMessage: string | null;
@@ -329,7 +329,7 @@ class Collab extends PureComponent<CollabProps, CollabState> {
     this.queueBroadcastAllElements.cancel();
     this.loadImageFiles.cancel();
     // save what changed since the last save while the room is still known
-    this.queueSaveToStorage.flush();
+    this.queueSaveToServer.flush();
     this.destroySocketClient({ isUnload: true });
   }
 
@@ -416,7 +416,7 @@ class Collab extends PureComponent<CollabProps, CollabState> {
     this.queueSceneUpdate.flush();
     this.pointerBatcher.reset();
     this.queueBroadcastAllElements.cancel();
-    this.queueSaveToStorage.cancel();
+    this.queueSaveToServer.cancel();
     this.loadImageFiles.cancel();
     this.resetErrorIndicator(true);
 
@@ -671,14 +671,14 @@ class Collab extends PureComponent<CollabProps, CollabState> {
       // collaborators only carry what changes from now on.
       this.portal.socket.on("connect", () => {
         if (this.portal.socketInitialized) {
-          this.resyncFromStorage();
-          // Collaborators save in batches, so storage can be one save
+          this.resyncWithServer();
+          // Collaborators save in batches, so the server can be one save
           // interval behind what they did just before this client came
           // back: read it again once those saves have landed.
           window.clearTimeout(this.resyncTimer!);
           this.resyncTimer = window.setTimeout(
-            this.resyncFromStorage,
-            SYNC_FULL_SCENE_INTERVAL_MS + STORAGE_SAVE_MARGIN,
+            this.resyncWithServer,
+            SYNC_FULL_SCENE_INTERVAL_MS + SERVER_SAVE_MARGIN,
           );
         }
       });
@@ -737,7 +737,7 @@ class Collab extends PureComponent<CollabProps, CollabState> {
               fromRoom: true,
             });
             this.handleRemoteSceneUpdate(reconciledElements);
-            // noop if already resolved via init from storage
+            // noop if already resolved via init from the server
             scenePromise.resolve({
               elements: reconciledElements,
               scrollToContent: true,
@@ -1005,11 +1005,11 @@ class Collab extends PureComponent<CollabProps, CollabState> {
   };
 
   /**
-   * Brings the scene up to date with what the room has saved. Storage is the
+   * Brings the scene up to date with what the room has saved. The server is the
    * source of truth for the scene: collaborators only relay changes as they
    * make them, and may have missed some themselves.
    */
-  private resyncFromStorage = async () => {
+  private resyncWithServer = async () => {
     const { roomId, roomKey, socket } = this.portal;
     if (!roomId || !roomKey || !socket) {
       return;
@@ -1026,8 +1026,8 @@ class Collab extends PureComponent<CollabProps, CollabState> {
           toBrandedType<readonly RemoteExcalidrawElement[]>(elements),
         ),
       );
-      // what changed here while disconnected isn't in storage yet
-      this.queueSaveToStorage();
+      // what changed here while disconnected isn't on the server yet
+      this.queueSaveToServer();
     } catch (error: any) {
       // not fatal: the next save, or the next full scene update from a
       // collaborator, brings this client up to date
@@ -1333,7 +1333,7 @@ class Collab extends PureComponent<CollabProps, CollabState> {
 
   syncElements = (elements: readonly OrderedExcalidrawElement[]) => {
     this.broadcastElements(elements);
-    this.queueSaveToStorage();
+    this.queueSaveToServer();
   };
 
   queueBroadcastAllElements = throttle(() => {
@@ -1350,7 +1350,7 @@ class Collab extends PureComponent<CollabProps, CollabState> {
     this.setLastBroadcastedOrReceivedSceneVersion(newVersion);
   }, SYNC_FULL_SCENE_INTERVAL_MS);
 
-  queueSaveToStorage = throttle(
+  queueSaveToServer = throttle(
     () => {
       if (this.portal.socketInitialized) {
         this.saveCollabRoom(

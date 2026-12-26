@@ -3,8 +3,7 @@ import { vi } from "vitest";
 
 import {
   THEME,
-  createMemoryStorage,
-  setEditorStorage,
+  providePreferences,
   viewportCoordsToSceneCoords,
 } from "@excalidraw/common";
 
@@ -65,7 +64,7 @@ describe("minimap", () => {
     };
 
     beforeEach(() => {
-      setEditorStorage(createMemoryStorage());
+      providePreferences(new Map());
       // before the announcement ends
       vi.spyOn(Date, "now").mockReturnValue(Date.UTC(2026, 10, 12));
     });

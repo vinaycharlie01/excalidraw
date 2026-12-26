@@ -14,6 +14,6 @@ export * from "./types";
 export * from "./emitter";
 export * from "./appEventBus";
 export * from "./editorInterface";
-export * from "./editorStorage";
+export * from "./preferences";
 export * from "./versionedSnapshotStore";
 export { Debug } from "../debug";

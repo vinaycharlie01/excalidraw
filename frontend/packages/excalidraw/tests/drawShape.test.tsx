@@ -114,7 +114,6 @@ const circlePath = (
 
 describe("autoshape tool", () => {
   beforeEach(async () => {
-    localStorage.clear();
     await render(<Excalidraw handleKeyboardGlobally={true} />);
     act(() => {
       h.app.setActiveTool({ type: "autoshape" });
@@ -364,7 +363,6 @@ describe("autoshape styles panel & selection (preview path)", () => {
   };
 
   beforeEach(async () => {
-    localStorage.clear();
     await render(<Excalidraw handleKeyboardGlobally={true} />);
     act(() => {
       h.app.setActiveTool({ type: "autoshape" });
@@ -501,7 +499,6 @@ describe("autoshape finalize funnel", () => {
   };
 
   beforeEach(async () => {
-    localStorage.clear();
     await render(<Excalidraw handleKeyboardGlobally={true} />);
     act(() => {
       h.app.setActiveTool({ type: "autoshape" });
@@ -570,7 +567,6 @@ describe("autoshape finalize funnel", () => {
 
 describe("autoshape double-click to type", () => {
   beforeEach(async () => {
-    localStorage.clear();
     await render(<Excalidraw handleKeyboardGlobally={true} />);
     act(() => {
       h.app.setActiveTool({ type: "autoshape" });
@@ -750,7 +746,6 @@ describe("autoshape double-click to type", () => {
 
 describe("autoshape tool activation", () => {
   beforeEach(async () => {
-    localStorage.clear();
     await render(<Excalidraw handleKeyboardGlobally={true} />);
   });
 

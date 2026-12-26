@@ -6,7 +6,7 @@ import { saveEach } from "./saveEach";
 import type {
   EncryptedScene,
   FileOwner,
-  FileStorage,
+  SharedFiles,
   RoomScenes,
   SharedDrawings,
 } from "../../ports";
@@ -28,15 +28,15 @@ const pack = ({ iv, ciphertext }: EncryptedScene) => {
 
 const assertOk = (response: Response) => {
   if (!response.ok) {
-    throw new Error(`server storage: ${response.status}`);
+    throw new Error(`server: ${response.status}`);
   }
 };
 
-/** @param storageUrl such as "/api/v1" */
+/** @param apiUrl such as "/api/v1" */
 export const createServer = (
-  storageUrl: string,
-): { roomScenes: RoomScenes; files: FileStorage } => {
-  const base = storageUrl.replace(/\/$/, "");
+  apiUrl: string,
+): { roomScenes: RoomScenes; files: SharedFiles } => {
+  const base = apiUrl.replace(/\/$/, "");
   const sceneUrl = (roomId: string) => `${base}/rooms/${roomId}/scene`;
   const fileUrl = (owner: FileOwner, id: string) =>
     `${base}/files/${owner.type}/${owner.id}/${id}`;
@@ -49,7 +49,7 @@ export const createServer = (
     assertOk(response);
     const version = response.headers.get("ETag");
     if (!version) {
-      throw new Error("server storage: scene without a version");
+      throw new Error("server: scene without a version");
     }
     const scene = unpack(new Uint8Array(await response.arrayBuffer()));
     return { scene, version };
@@ -75,7 +75,7 @@ export const createServer = (
             return scene;
           }
         }
-        throw new Error("server storage: the scene keeps changing");
+        throw new Error("server: the scene keeps changing");
       },
     },
 

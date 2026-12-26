@@ -1,6 +1,6 @@
 /** What the Go server keeps for this browser, which it knows by a cookie. */
 import {
-  clearAppStateForLocalStorage,
+  clearAppStateForWorkspace,
   getDefaultAppState,
 } from "@excalidraw/excalidraw/appState";
 import { debounce } from "@excalidraw/common";
@@ -15,9 +15,9 @@ const SETTINGS_DELAY_MS = 500;
 /** Browsers finish requests of closed pages up to 64 KiB, all together. */
 const MAX_KEEPALIVE_BYTES = 48 * 1024;
 
-/** @param storageUrl such as "/api/v1" */
-export const createWorkspace = (storageUrl: string): Workspace => {
-  const base = `${storageUrl.replace(/\/$/, "")}/workspace`;
+/** @param apiUrl such as "/api/v1" */
+export const createWorkspace = (apiUrl: string): Workspace => {
+  const base = `${apiUrl.replace(/\/$/, "")}/workspace`;
 
   const send = (path: string, init: RequestInit = {}) =>
     // the server may be on another port, in development
@@ -105,7 +105,7 @@ export const createWorkspace = (storageUrl: string): Workspace => {
       elements: elements ?? [],
       appState: appState && {
         ...getDefaultAppState(),
-        ...clearAppStateForLocalStorage(appState),
+        ...clearAppStateForWorkspace(appState),
       },
     };
   };

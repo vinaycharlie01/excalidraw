@@ -7,11 +7,11 @@ import { chatHistoryAtom } from "./TTDContext";
 
 import type { SavedChat, SavedChats, TTDPersistenceAdapter } from "./types";
 
-interface UseTTDChatStorageProps {
+interface UseSavedChatsProps {
   persistenceAdapter: TTDPersistenceAdapter;
 }
 
-interface UseTTDChatStorageReturn {
+interface UseSavedChatsReturn {
   savedChats: SavedChats;
   saveCurrentChat: () => Promise<void>;
   deleteChat: (chatId: string) => Promise<SavedChats>;
@@ -32,9 +32,9 @@ export const savedChatsAtom = atom<SavedChats>([]);
 export const isLoadingChatsAtom = atom<boolean>(false);
 export const chatsLoadedAtom = atom<boolean>(false);
 
-export const useTTDChatStorage = ({
+export const useSavedChats = ({
   persistenceAdapter,
-}: UseTTDChatStorageProps): UseTTDChatStorageReturn => {
+}: UseSavedChatsProps): UseSavedChatsReturn => {
   const [chatHistory] = useAtom(chatHistoryAtom);
   const [savedChats, setSavedChats] = useAtom(savedChatsAtom);
   const [isLoading, setIsLoading] = useAtom(isLoadingChatsAtom);

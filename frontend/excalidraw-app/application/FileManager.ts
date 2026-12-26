@@ -31,7 +31,7 @@ export class FileManager {
     ExcalidrawImageElement["fileId"],
     FileVersion
   >();
-  /* files already saved to persistent storage */
+  /* files already saved to the server */
   private savedFiles = new Map<ExcalidrawImageElement["fileId"], FileVersion>();
   private erroredFiles_save = new Map<
     ExcalidrawImageElement["fileId"],
@@ -185,7 +185,7 @@ export class FileManager {
    *  its `status`. This ensures that elements who for any reason haven't
    *  beed set to `saved` status don't prevent unload in future sessions.
    *  Technically we should prevent unload when the origin client haven't
-   *  yet saved the `status` update to storage, but that should be taken care
+   *  yet saved the `status` update, but that should be taken care
    *  of during regular beforeUnload unsaved files check.
    */
   shouldPreventUnload = (elements: readonly ExcalidrawElement[]) => {

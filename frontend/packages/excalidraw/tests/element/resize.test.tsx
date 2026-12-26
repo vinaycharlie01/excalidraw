@@ -64,7 +64,6 @@ const getBoundsFromPoints = (
 };
 
 beforeEach(async () => {
-  localStorage.clear();
   reseed(7);
   mouse.reset();
 

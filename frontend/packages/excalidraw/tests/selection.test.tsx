@@ -41,7 +41,6 @@ const renderInteractiveScene = vi.spyOn(
 const renderStaticScene = vi.spyOn(StaticScene, "renderStaticScene");
 
 beforeEach(() => {
-  localStorage.clear();
   renderInteractiveScene.mockClear();
   renderStaticScene.mockClear();
   reseed(7);

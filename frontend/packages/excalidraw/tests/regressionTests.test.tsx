@@ -56,7 +56,6 @@ const checkpoint = (name: string) => {
 beforeEach(async () => {
   unmountComponent();
 
-  localStorage.clear();
   renderStaticScene.mockClear();
   reseed(7);
   setDateTimeForTests("201933152653");

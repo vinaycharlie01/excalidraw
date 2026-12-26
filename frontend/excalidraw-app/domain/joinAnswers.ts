@@ -6,7 +6,7 @@ export const JOIN_ANSWER_STEP = 500;
 
 /**
  * The longest a member waits. The user that joined loads the scene from
- * storage when nobody sent it within `INITIAL_SCENE_UPDATE_TIMEOUT`.
+ * the server when nobody sent it within `INITIAL_SCENE_UPDATE_TIMEOUT`.
  */
 export const JOIN_ANSWER_MAX_WAIT = 2500;
 

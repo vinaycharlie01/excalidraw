@@ -1,4 +1,8 @@
-import { DEFAULT_EXPORT_PADDING, EDITOR_LS_KEYS } from "@excalidraw/common";
+import {
+  DEFAULT_EXPORT_PADDING,
+  PREFERENCE_KEYS,
+  setPreference,
+} from "@excalidraw/common";
 
 import { convertToExcalidrawElements } from "@excalidraw/element";
 
@@ -9,8 +13,6 @@ import type {
 } from "@excalidraw/element/types";
 
 import { exportScene } from "../../scene/export";
-
-import { EditorStorage } from "../../data/EditorStorage";
 
 import { isModuleLoadError } from "../../data/loadModule";
 
@@ -137,15 +139,15 @@ export const convertMermaidToExcalidraw = async ({
     return { success: false, error: err };
   }
 };
-export const saveMermaidDataToStorage = (mermaidDefinition: string) => {
-  EditorStorage.set(EDITOR_LS_KEYS.MERMAID_TO_EXCALIDRAW, mermaidDefinition);
+export const rememberMermaid = (mermaidDefinition: string) => {
+  setPreference(PREFERENCE_KEYS.MERMAID_TO_EXCALIDRAW, mermaidDefinition);
 };
 
 export const insertToEditor = ({
   app,
   data,
   text,
-  shouldSaveMermaidDataToStorage,
+  shouldRememberMermaid,
 }: {
   app: AppClassProperties;
   data: React.MutableRefObject<{
@@ -153,7 +155,7 @@ export const insertToEditor = ({
     files: BinaryFiles | null;
   }>;
   text?: string;
-  shouldSaveMermaidDataToStorage?: boolean;
+  shouldRememberMermaid?: boolean;
 }) => {
   const { elements: newElements, files } = data.current;
 
@@ -169,7 +171,7 @@ export const insertToEditor = ({
   });
   app.setOpenDialog(null);
 
-  if (shouldSaveMermaidDataToStorage && text) {
-    saveMermaidDataToStorage(text);
+  if (shouldRememberMermaid && text) {
+    rememberMermaid(text);
   }
 };

@@ -32,7 +32,6 @@ const mouse = new Pointer("mouse");
 
 describe("elbow arrow segment move", () => {
   beforeEach(async () => {
-    localStorage.clear();
     await render(<Excalidraw handleKeyboardGlobally={true} />);
   });
 
@@ -133,7 +132,6 @@ describe("elbow arrow segment move", () => {
 
 describe("elbow arrow routing", () => {
   beforeEach(async () => {
-    localStorage.clear();
     await render(<Excalidraw handleKeyboardGlobally={true} />);
   });
 
@@ -243,7 +241,6 @@ describe("elbow arrow ui", () => {
   };
 
   beforeEach(async () => {
-    localStorage.clear();
     await render(<Excalidraw handleKeyboardGlobally={true} />);
 
     fireEvent.contextMenu(GlobalTestState.interactiveCanvas, {
@@ -1845,7 +1842,6 @@ describe("elbow arrow ui", () => {
 
 describe("elbow arrow routes with one or two corners", () => {
   beforeEach(async () => {
-    localStorage.clear();
     await render(<Excalidraw handleKeyboardGlobally={true} />);
   });
 

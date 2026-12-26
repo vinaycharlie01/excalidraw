@@ -1,5 +1,5 @@
 /** Saves the drawing and its images to the server while it's being edited. */
-import { clearAppStateForLocalStorage } from "@excalidraw/excalidraw/appState";
+import { clearAppStateForWorkspace } from "@excalidraw/excalidraw/appState";
 import {
   CANVAS_SEARCH_TAB,
   DEFAULT_SIDEBAR,
@@ -41,7 +41,7 @@ const hash = (elements: readonly ExcalidrawElement[]) =>
   hashElementsVersion(getNonDeletedElements(elements));
 
 const persistentAppState = (appState: AppState) => {
-  const persistent = clearAppStateForLocalStorage(appState);
+  const persistent = clearAppStateForWorkspace(appState);
   if (
     persistent.openSidebar?.name === DEFAULT_SIDEBAR.name &&
     persistent.openSidebar.tab === CANVAS_SEARCH_TAB

@@ -67,12 +67,12 @@ export type SavedChats = SavedChat[];
  */
 export interface TTDPersistenceAdapter {
   /**
-   * Load saved chats from storage.
+   * Load saved chats.
    */
   loadChats(): Promise<SavedChats>;
 
   /**
-   * Save chats to storage.
+   * Save chats.
    */
   saveChats(chats: SavedChats): Promise<void>;
 }

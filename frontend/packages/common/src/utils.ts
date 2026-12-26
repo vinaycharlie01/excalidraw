@@ -11,7 +11,6 @@ import {
   isCustomFontFamily,
   WINDOWS_EMOJI_FALLBACK_FONT,
 } from "./constants";
-import { getEditorStorage } from "./editorStorage";
 
 import type { MaybePromise, ResolutionType } from "./utility-types";
 import type { FontString, UnsubscribeCallback, Zoom } from "./types";
@@ -1299,42 +1298,12 @@ export const reduceToCommonValue = <T, R = T>(
   return commonValue;
 };
 
-type FEATURE_FLAGS = {
-  COMPLEX_BINDINGS: boolean;
-};
-
-const FEATURE_FLAGS_STORAGE_KEY = "excalidraw-feature-flags";
-const DEFAULT_FEATURE_FLAGS: FEATURE_FLAGS = {
+const FEATURE_FLAGS = {
   COMPLEX_BINDINGS: false,
 };
-let featureFlags: FEATURE_FLAGS | null = null;
 
-export const getFeatureFlag = <F extends keyof FEATURE_FLAGS>(
-  flag: F,
-): FEATURE_FLAGS[F] => {
-  if (!featureFlags) {
-    const stored = getEditorStorage().get(FEATURE_FLAGS_STORAGE_KEY);
-    featureFlags = {
-      ...DEFAULT_FEATURE_FLAGS,
-      ...(stored && JSON.parse(stored)),
-    };
-  }
-  return featureFlags![flag];
-};
-
-export const setFeatureFlag = <F extends keyof FEATURE_FLAGS>(
-  flag: F,
-  value: FEATURE_FLAGS[F],
-) => {
-  featureFlags = {
-    ...(featureFlags || DEFAULT_FEATURE_FLAGS),
-    [flag]: value,
-  };
-  getEditorStorage().set(
-    FEATURE_FLAGS_STORAGE_KEY,
-    JSON.stringify(featureFlags),
-  );
-};
+export const getFeatureFlag = (flag: keyof typeof FEATURE_FLAGS) =>
+  FEATURE_FLAGS[flag];
 
 export const oneOf = <N extends string | number | symbol | null, H extends N>(
   needle: N,

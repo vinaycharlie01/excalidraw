@@ -26,7 +26,6 @@ import type { AppState } from "../../types";
 unmountComponent();
 
 beforeEach(() => {
-  localStorage.clear();
   reseed(7);
 });
 

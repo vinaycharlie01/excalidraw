@@ -102,7 +102,7 @@ import {
 import { updateStaleImageStatuses } from "../../../application/FileManager";
 import { FileStatusStore } from "../../../application/fileStatusStore";
 
-import { loadFiles } from "../../../application/roomStorage";
+import { loadFiles } from "../../../application/roomData";
 import { Autosave, savingFailedAtom } from "../../../application/Autosave";
 import { ports } from "../../../ports";
 

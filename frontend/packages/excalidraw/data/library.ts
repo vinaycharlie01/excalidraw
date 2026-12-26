@@ -101,7 +101,7 @@ export interface LibraryMigrationAdapter {
    */
   load(): MaybePromise<{ libraryItems: LibraryItems_anyVersion } | null>;
 
-  /** clears entire storage afterwards */
+  /** clears the source afterwards */
   clear(): MaybePromise<void>;
 }
 

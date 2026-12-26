@@ -1,7 +1,8 @@
 import { useState, useRef, useEffect, useDeferredValue } from "react";
 
 import {
-  EDITOR_LS_KEYS,
+  PREFERENCE_KEYS,
+  getPreference,
   EVENT,
   addEventListener,
   debounce,
@@ -12,7 +13,6 @@ import type { NonDeletedExcalidrawElement } from "@excalidraw/element/types";
 
 import { useApp } from "../App.context";
 import { ArrowRightIcon } from "../icons";
-import { EditorStorage } from "../../data/EditorStorage";
 import { t } from "../../i18n";
 import Trans from "../Trans";
 
@@ -31,7 +31,7 @@ import { getMermaidAutoFixCandidates } from "./utils/mermaidAutoFix";
 import {
   convertMermaidToExcalidraw,
   insertToEditor,
-  saveMermaidDataToStorage,
+  rememberMermaid,
   resetPreview,
 } from "./common";
 
@@ -43,7 +43,7 @@ import type { MermaidToExcalidrawLibProps } from "./types";
 const MERMAID_EXAMPLE =
   "flowchart TD\n A[Christmas] -->|Get money| B(Go shopping)\n B --> C{Let me think}\n C -->|One| D[Laptop]\n C -->|Two| E[iPhone]\n C -->|Three| F[Car]";
 
-const debouncedSaveMermaidDefinition = debounce(saveMermaidDataToStorage, 300);
+const debouncedSaveMermaidDefinition = debounce(rememberMermaid, 300);
 const AUTO_FIX_DEBOUNCE_MS = 500;
 const AUTO_FIX_MAX_DEPTH = 4;
 const AUTO_FIX_MAX_CANDIDATES = 30;
@@ -89,7 +89,7 @@ const MermaidToExcalidraw = ({
 }) => {
   const [text, setText] = useState(
     () =>
-      EditorStorage.get<string>(EDITOR_LS_KEYS.MERMAID_TO_EXCALIDRAW) ||
+      getPreference<string>(PREFERENCE_KEYS.MERMAID_TO_EXCALIDRAW) ||
       MERMAID_EXAMPLE,
   );
   const deferredText = useDeferredValue(text);
@@ -249,7 +249,7 @@ const MermaidToExcalidraw = ({
       app,
       data,
       text,
-      shouldSaveMermaidDataToStorage: true,
+      shouldRememberMermaid: true,
     });
   };
 

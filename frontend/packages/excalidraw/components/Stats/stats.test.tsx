@@ -100,7 +100,6 @@ describe("step sized value", () => {
 
 describe("binding with linear elements", () => {
   beforeEach(async () => {
-    localStorage.clear();
     renderStaticScene.mockClear();
     reseed(19);
     setDateTimeForTests("201933152653");
@@ -164,7 +163,6 @@ describe("binding with linear elements", () => {
 // single element
 describe("stats for a generic element", () => {
   beforeEach(async () => {
-    localStorage.clear();
     renderStaticScene.mockClear();
     reseed(7);
     setDateTimeForTests("201933152653");
@@ -356,7 +354,6 @@ describe("stats for a generic element", () => {
 
 describe("stats for a non-generic element", () => {
   beforeEach(async () => {
-    localStorage.clear();
     renderStaticScene.mockClear();
     reseed(7);
     setDateTimeForTests("201933152653");
@@ -865,7 +862,6 @@ describe("stats for a non-generic element", () => {
 describe("stats for multiple elements", () => {
   beforeEach(async () => {
     mouse.reset();
-    localStorage.clear();
     renderStaticScene.mockClear();
     reseed(7);
     setDateTimeForTests("201933152653");
@@ -1141,7 +1137,6 @@ describe("stats for multiple elements", () => {
 
 describe("frame resizing behavior", () => {
   beforeEach(async () => {
-    localStorage.clear();
     renderStaticScene.mockClear();
     reseed(7);
     setDateTimeForTests("201933152653");

@@ -17,7 +17,6 @@ const { h } = window;
 const mouse = new Pointer("mouse");
 
 beforeEach(async () => {
-  localStorage.clear();
   reseed(7);
   mouse.reset();
 

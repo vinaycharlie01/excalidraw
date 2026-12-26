@@ -13,14 +13,14 @@ import {
   isRoomSceneSaved,
   loadRoomScene,
   saveRoomScene,
-} from "../application/roomStorage";
+} from "../application/roomData";
 import { providePorts } from "../ports";
 
 import type { Ports, RoomConnection } from "../ports";
 import type { SyncableExcalidrawElement } from "../domain/syncable";
 
-const storage = createServer("/api/v1");
-providePorts(storage as unknown as Ports);
+const adapter = createServer("/api/v1");
+providePorts(adapter as unknown as Ports);
 
 /** what excalidraw-server does */
 const createFakeServer = () => {
@@ -80,7 +80,7 @@ const createElement = (id: string) =>
 
 const appState = getDefaultAppState() as AppState;
 
-describe("storage on excalidraw-server", () => {
+describe("rooms on the server", () => {
   let server: ReturnType<typeof createFakeServer>;
 
   beforeEach(() => {
@@ -130,7 +130,7 @@ describe("storage on excalidraw-server", () => {
     );
     const buffer = new Uint8Array([1]);
     expect(
-      await storage.files.save({ type: "shareLinks", id: "link" }, [
+      await adapter.files.save({ type: "shareLinks", id: "link" }, [
         { id: "good" as FileId, buffer },
         { id: "bad" as FileId, buffer },
       ]),

@@ -11,7 +11,6 @@ import { render, unmountComponent } from "./test-utils";
 unmountComponent();
 
 beforeEach(() => {
-  localStorage.clear();
   reseed(7);
 });
 

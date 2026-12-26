@@ -12,11 +12,11 @@ import { useChatAgent } from "./Chat";
 import {
   convertMermaidToExcalidraw,
   insertToEditor,
-  saveMermaidDataToStorage,
+  rememberMermaid,
 } from "./common";
 import { errorAtom, chatHistoryAtom, showPreviewAtom } from "./TTDContext";
 
-import { useTTDChatStorage } from "./useTTDChatStorage";
+import { useSavedChats } from "./useSavedChats";
 import { useMermaidRenderer } from "./hooks/useMermaidRenderer";
 import { useTextGeneration } from "./hooks/useTextGeneration";
 import { useChatManagement } from "./hooks/useChatManagement";
@@ -58,7 +58,7 @@ const TextToDiagramContent = ({
   const [chatHistory, setChatHistory] = useAtom(chatHistoryAtom);
   const showPreview = useAtomValue(showPreviewAtom);
 
-  const { savedChats } = useTTDChatStorage({ persistenceAdapter });
+  const { savedChats } = useSavedChats({ persistenceAdapter });
 
   const lastAssistantMessage = getLastAssistantMessage(chatHistory);
 
@@ -85,7 +85,7 @@ const TextToDiagramContent = ({
 
   const onViewAsMermaid = () => {
     if (typeof lastAssistantMessage?.content === "string") {
-      saveMermaidDataToStorage(lastAssistantMessage.content);
+      rememberMermaid(lastAssistantMessage.content);
       setAppState({
         openDialog: { name: "ttd", tab: "mermaid" },
       });
@@ -95,7 +95,7 @@ const TextToDiagramContent = ({
   const handleMermaidTabClick = (message: TChat.ChatMessage) => {
     const mermaidContent = message.content || "";
     if (mermaidContent) {
-      saveMermaidDataToStorage(mermaidContent);
+      rememberMermaid(mermaidContent);
       setAppState({
         openDialog: { name: "ttd", tab: "mermaid" },
       });
@@ -144,7 +144,7 @@ const TextToDiagramContent = ({
         app,
         data: tempDataRef,
         text: mermaidContent,
-        shouldSaveMermaidDataToStorage: true,
+        shouldRememberMermaid: true,
       });
     }
   };

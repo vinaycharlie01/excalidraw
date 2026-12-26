@@ -4,7 +4,7 @@ import { useAtom, useSetAtom } from "../../../editor-jotai";
 
 import { errorAtom, chatHistoryAtom } from "../TTDContext";
 
-import { useTTDChatStorage } from "../useTTDChatStorage";
+import { useSavedChats } from "../useSavedChats";
 
 import { getLastAssistantMessage } from "../utils/chat";
 
@@ -21,7 +21,7 @@ export const useChatManagement = ({
   const [chatHistory, setChatHistory] = useAtom(chatHistoryAtom);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-  const { restoreChat, deleteChat, createNewChatId } = useTTDChatStorage({
+  const { restoreChat, deleteChat, createNewChatId } = useSavedChats({
     persistenceAdapter,
   });
 

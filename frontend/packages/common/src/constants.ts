@@ -699,15 +699,6 @@ export const TOOL_TYPE = {
   bucketfill: "bucketfill",
 } as const;
 
-export const EDITOR_LS_KEYS = {
-  OAI_API_KEY: "excalidraw-oai-api-key",
-  // legacy naming (non)scheme
-  MERMAID_TO_EXCALIDRAW: "mermaid-to-excalidraw",
-  PUBLISH_LIBRARY: "publish-library-data",
-  // TEMPORARY (see MinimapAnnouncementDot)
-  MINIMAP_ANNOUNCEMENT_DISMISSED: "excalidraw-minimap-announcement-dismissed",
-} as const;
-
 /**
  * not translated as this is used only in public, stateless API as default value
  * where filename is optional and we can't retrieve name from app state

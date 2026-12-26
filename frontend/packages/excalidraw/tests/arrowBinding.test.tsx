@@ -67,7 +67,6 @@ describe("Arrow binding – non-default case (bindingPreference: disabled)", () 
   });
 
   beforeEach(async () => {
-    localStorage.clear();
     reseed(7);
     await render(<Excalidraw handleKeyboardGlobally={true} />);
     h.state.width = 1920;

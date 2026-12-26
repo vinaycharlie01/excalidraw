@@ -210,11 +210,11 @@ export const getDefaultAppState = (
 
 /**
  * Config containing all AppState keys. Used to determine whether given state
- *  prop should be stripped when exporting to given storage type.
+ *  prop should be stripped when exporting to the given target.
  */
-const APP_STATE_STORAGE_CONF = (<
+const APP_STATE_CONF = (<
   Values extends {
-    /** whether to keep when storing to browser storage (localStorage/IDB) */
+    /** whether to keep when saving to the workspace */
     browser: boolean;
     /** whether to keep when exporting to file/database */
     export: boolean;
@@ -355,20 +355,18 @@ const APP_STATE_STORAGE_CONF = (<
   fontTopPicks: { browser: true, export: false, server: false },
 });
 
-const _clearAppStateForStorage = <
-  ExportType extends "export" | "browser" | "server",
->(
+const _clearAppState = <ExportType extends "export" | "browser" | "server">(
   appState: Partial<AppState>,
   exportType: ExportType,
 ) => {
   type ExportableKeys = {
-    [K in keyof typeof APP_STATE_STORAGE_CONF]: typeof APP_STATE_STORAGE_CONF[K][ExportType] extends true
+    [K in keyof typeof APP_STATE_CONF]: typeof APP_STATE_CONF[K][ExportType] extends true
       ? K
       : never;
-  }[keyof typeof APP_STATE_STORAGE_CONF];
+  }[keyof typeof APP_STATE_CONF];
   const stateForExport = {} as { [K in ExportableKeys]?: typeof appState[K] };
   for (const key of Object.keys(appState) as (keyof typeof appState)[]) {
-    const propConfig = APP_STATE_STORAGE_CONF[key];
+    const propConfig = APP_STATE_CONF[key];
     if (propConfig?.[exportType]) {
       const nextValue = appState[key];
 
@@ -379,16 +377,16 @@ const _clearAppStateForStorage = <
   return stateForExport;
 };
 
-export const clearAppStateForLocalStorage = (appState: Partial<AppState>) => {
-  return _clearAppStateForStorage(appState, "browser");
+export const clearAppStateForWorkspace = (appState: Partial<AppState>) => {
+  return _clearAppState(appState, "browser");
 };
 
 export const cleanAppStateForExport = (appState: Partial<AppState>) => {
-  return _clearAppStateForStorage(appState, "export");
+  return _clearAppState(appState, "export");
 };
 
 export const clearAppStateForDatabase = (appState: Partial<AppState>) => {
-  return _clearAppStateForStorage(appState, "server");
+  return _clearAppState(appState, "server");
 };
 
 export const isEraserActive = ({

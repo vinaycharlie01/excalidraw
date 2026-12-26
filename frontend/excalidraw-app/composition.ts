@@ -13,17 +13,17 @@ import { providePorts } from "./ports";
 
 const env = import.meta.env;
 
-const storage = createServer(env.VITE_APP_STORAGE_URL);
+const server = createServer(env.VITE_APP_API_URL);
 
 providePorts({
-  roomScenes: storage.roomScenes,
-  files: storage.files,
+  roomScenes: server.roomScenes,
+  files: server.files,
   sharedDrawings: createSharedDrawings({
     getUrl: env.VITE_APP_BACKEND_V2_GET_URL,
     postUrl: env.VITE_APP_BACKEND_V2_POST_URL,
   }),
   roomServer: createRoomServer(env.VITE_APP_WS_SERVER_URL),
   ai: createAI(env.VITE_APP_AI_BACKEND),
-  workspace: createWorkspace(env.VITE_APP_STORAGE_URL),
+  workspace: createWorkspace(env.VITE_APP_API_URL),
   downloads: { get: async (url) => (await fetch(url)).blob() },
 });

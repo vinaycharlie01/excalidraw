@@ -1,4 +1,4 @@
-import { getEditorStorage } from "./editorStorage";
+import { PREFERENCE_KEYS, getPreference, setPreference } from "./preferences";
 
 export type StylesPanelMode = "compact" | "full" | "mobile";
 
@@ -13,9 +13,6 @@ export type EditorInterface = Readonly<{
   canFitSidebar: boolean;
   isLandscape: boolean;
 }>;
-
-// storage key
-const DESKTOP_UI_MODE_STORAGE_KEY = "excalidraw.desktopUIMode";
 
 // breakpoints
 export const MQ_MAX_MOBILE = 599;
@@ -194,15 +191,14 @@ export const createUserAgentDescriptor = (
 };
 
 export const loadDesktopUIModePreference = () => {
-  const stored = getEditorStorage().get(DESKTOP_UI_MODE_STORAGE_KEY);
-  const mode = stored && JSON.parse(stored);
-  return mode === "compact" || mode === "full"
-    ? (mode as EditorInterface["desktopUIMode"])
-    : null;
+  const mode = getPreference<EditorInterface["desktopUIMode"]>(
+    PREFERENCE_KEYS.DESKTOP_UI_MODE,
+  );
+  return mode === "compact" || mode === "full" ? mode : null;
 };
 
 const persistDesktopUIMode = (mode: EditorInterface["desktopUIMode"]) =>
-  getEditorStorage().set(DESKTOP_UI_MODE_STORAGE_KEY, JSON.stringify(mode));
+  setPreference(PREFERENCE_KEYS.DESKTOP_UI_MODE, mode);
 
 export const setDesktopUIMode = (mode: EditorInterface["desktopUIMode"]) => {
   if (mode !== "compact" && mode !== "full") {

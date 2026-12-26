@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import {
-  EDITOR_LS_KEYS,
+  PREFERENCE_KEYS,
+  getPreference,
+  setPreference,
   EXPORT_DATA_TYPES,
   MIME_TYPES,
   THEME,
@@ -10,7 +12,6 @@ import {
   getExportSource,
 } from "@excalidraw/common";
 
-import { EditorStorage } from "../data/EditorStorage";
 import { canvasToBlob, resizeImageFile } from "../data/blob";
 import { t } from "../i18n";
 import { exportScene } from "../scene/export";
@@ -216,7 +217,7 @@ const PublishLibrary = ({
   appState,
   onSuccess,
   onError,
-  updateItemsInStorage,
+  updateItems,
   onRemove,
 }: {
   onClose: () => void;
@@ -229,7 +230,7 @@ const PublishLibrary = ({
   }) => void;
 
   onError: (error: Error) => void;
-  updateItemsInStorage: (items: LibraryItems) => void;
+  updateItems: (items: LibraryItems) => void;
   onRemove: (id: string) => void;
 }) => {
   const { container } = useExcalidrawContainer();
@@ -246,8 +247,8 @@ const PublishLibrary = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    const data = EditorStorage.get<PublishLibraryDataParams>(
-      EDITOR_LS_KEYS.PUBLISH_LIBRARY,
+    const data = getPreference<PublishLibraryDataParams>(
+      PREFERENCE_KEYS.PUBLISH_LIBRARY,
     );
     if (data) {
       setLibraryData(data);
@@ -323,8 +324,8 @@ const PublishLibrary = ({
         (response) => {
           if (response.ok) {
             return response.json().then(({ url }) => {
-              // flush data from local storage
-              EditorStorage.delete(EDITOR_LS_KEYS.PUBLISH_LIBRARY);
+              // forget the draft
+              setPreference(PREFERENCE_KEYS.PUBLISH_LIBRARY, null);
               onSuccess({
                 url,
                 authorName: libraryData.authorName,
@@ -379,10 +380,10 @@ const PublishLibrary = ({
   };
 
   const onDialogClose = useCallback(() => {
-    updateItemsInStorage(clonedLibItems);
-    EditorStorage.set(EDITOR_LS_KEYS.PUBLISH_LIBRARY, libraryData);
+    updateItems(clonedLibItems);
+    setPreference(PREFERENCE_KEYS.PUBLISH_LIBRARY, libraryData);
     onClose();
-  }, [clonedLibItems, onClose, updateItemsInStorage, libraryData]);
+  }, [clonedLibItems, onClose, updateItems, libraryData]);
 
   const shouldRenderForm = !!libraryItems.length;
 

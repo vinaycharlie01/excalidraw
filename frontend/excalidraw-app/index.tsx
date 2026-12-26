@@ -1,6 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { setEditorStorage } from "@excalidraw/common";
+import { providePreferences } from "@excalidraw/common";
 
 // first: the app expects its ports to be there
 import "./composition";
@@ -13,7 +13,7 @@ const root = createRoot(rootElement);
 
 const { settings, open } = ports().workspace;
 
-setEditorStorage({
+providePreferences({
   get: (key) => settings.get("editor")?.[key] ?? null,
   set: (key, value) => {
     const { [key]: _, ...others } = settings.get("editor") ?? {};

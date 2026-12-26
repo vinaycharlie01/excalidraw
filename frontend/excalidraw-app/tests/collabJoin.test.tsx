@@ -54,7 +54,7 @@ const mocks = vi.hoisted(() => {
   };
 });
 
-vi.mock("../application/roomStorage", () => ({
+vi.mock("../application/roomData", () => ({
   loadRoomScene: async () => null,
   saveRoomScene: async () => null,
   isRoomSceneSaved: () => true,

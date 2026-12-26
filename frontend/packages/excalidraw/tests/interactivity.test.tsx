@@ -82,7 +82,6 @@ const queryContainer = (selector: string) =>
   GlobalTestState.renderResult.container.querySelector(selector);
 
 beforeEach(() => {
-  localStorage.clear();
   mouse.reset();
 });
 

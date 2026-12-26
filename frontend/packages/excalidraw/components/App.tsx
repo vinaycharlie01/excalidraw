@@ -536,7 +536,6 @@ class App extends React.Component<AppProps, AppState> {
   private hasRenderableElements: boolean = false;
   private resizeObserver: ResizeObserver | undefined;
   public library: AppClassProperties["library"];
-  public libraryItemsFromStorage: LibraryItems | undefined;
   public id: string;
   public store: Store;
   private history: History;
@@ -2826,7 +2825,7 @@ class App extends React.Component<AppProps, AppState> {
     data: MagicGenerationData;
   }) => {
     if (data.status === "pending") {
-      // We don't wanna persist pending state to storage. It should be in-app
+      // We don't wanna save pending state. It should be in-app
       // state only.
       // Thus reset so that we prefer local cache (if there was some
       // generationData set previously)
@@ -4533,7 +4532,7 @@ class App extends React.Component<AppProps, AppState> {
     // Do not notify consumers if we're still loading the scene. Among other
     // potential issues, this fixes a case where the tab isn't focused during
     // init, which would trigger onChange with empty elements, which would then
-    // override whatever is in localStorage currently.
+    // override the saved one.
     if (!this.state.isLoading) {
       this.props.onChange?.(elements, this.state, this.files);
       this.onChangeEmitter.trigger(elements, this.state, this.files);

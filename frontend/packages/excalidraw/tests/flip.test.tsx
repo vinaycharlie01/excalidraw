@@ -58,8 +58,6 @@ beforeEach(async () => {
   unmountComponent();
 
   mouse.reset();
-  localStorage.clear();
-  sessionStorage.clear();
   vi.clearAllMocks();
 
   Object.assign(document, {

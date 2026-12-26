@@ -266,9 +266,7 @@ export const LibraryDropdownMenuButton: React.FC<{
             onPublishLibSuccess(data, libraryItemsData.libraryItems)
           }
           onError={(error) => window.alert(error)}
-          updateItemsInStorage={() =>
-            library.setLibrary(libraryItemsData.libraryItems)
-          }
+          updateItems={() => library.setLibrary(libraryItemsData.libraryItems)}
           onRemove={(id: string) =>
             onSelectItems(selectedItems.filter((_id) => _id !== id))
           }

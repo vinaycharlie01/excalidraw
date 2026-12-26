@@ -14,7 +14,7 @@ interface ImportMetaEnv {
   VITE_APP_AI_BACKEND: string;
 
   // where everything is kept
-  VITE_APP_STORAGE_URL: string;
+  VITE_APP_API_URL: string;
 
   // Set this flag to false if you want to open the overlay by default
   VITE_APP_COLLAPSE_OVERLAY: string;

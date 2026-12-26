@@ -38,4 +38,4 @@ The drawing, its images, the library, chats and settings go to the backend throu
 
 ## The editor
 
-`packages` keeps the layers it has upstream, each importing only those before it: `math` and `common`, `element`, `excalidraw`. It has no server or database to put behind a port, and keeping its shape lets upstream's changes be merged. It asks for small preferences with `getEditorStorage()`, which the app connects to the workspace; without that they last until the page closes.
+`packages` keeps the layers it has upstream, each importing only those before it: `math` and `common`, `element`, `excalidraw`. It has no server or database to put behind a port, and keeping its shape lets upstream's changes be merged. It asks for small preferences with `getPreference()`, which the app connects to the workspace; without that they last until the page closes.

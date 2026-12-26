@@ -1,4 +1,4 @@
-// Which elements are synced to collaborators and storage.
+// Which elements are synced to collaborators and the server.
 
 import { isInvisiblySmallElement } from "@excalidraw/element";
 

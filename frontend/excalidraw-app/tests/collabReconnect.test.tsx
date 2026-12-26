@@ -46,7 +46,7 @@ const mocks = vi.hoisted(() => {
   };
 });
 
-vi.mock("../application/roomStorage", () => ({
+vi.mock("../application/roomData", () => ({
   loadRoomScene: mocks.loadRoomScene,
   saveRoomScene: mocks.saveRoomScene,
   isRoomSceneSaved: () => true,
@@ -67,7 +67,7 @@ const sceneIds = () =>
     .map((element) => element.id)
     .sort();
 
-/** lets pending promises (storage loads) settle */
+/** lets pending promises (loads from the server) settle */
 const flush = () => act(() => vi.advanceTimersByTimeAsync(0));
 
 describe("collaboration after a reconnect", () => {
@@ -84,7 +84,7 @@ describe("collaboration after a reconnect", () => {
     vi.useRealTimers();
   });
 
-  it("catches up from storage, keeping what changed locally", async () => {
+  it("catches up from the server, keeping what changed locally", async () => {
     await render(<ExcalidrawApp />);
 
     act(() => {
@@ -127,7 +127,7 @@ describe("collaboration after a reconnect", () => {
     expect(sceneIds()).toEqual(["local", "saved"]);
 
     // collaborators save in batches: what they did right before the
-    // reconnect reaches storage up to one save interval later
+    // reconnect reaches the server up to one save interval later
     const [, , late] = syncInvalidIndices([local, saved, rectangle("late")]);
     mocks.stored.elements = [saved, late];
 
@@ -192,7 +192,7 @@ describe("collaboration after a reconnect", () => {
     expect(sceneIds()).toEqual(["local", "theirs"]);
   });
 
-  it("doesn't read storage again after leaving the room", async () => {
+  it("doesn't ask the server again after leaving the room", async () => {
     await render(<ExcalidrawApp />);
 
     act(() => {

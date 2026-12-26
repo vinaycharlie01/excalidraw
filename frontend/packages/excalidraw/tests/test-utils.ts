@@ -31,8 +31,6 @@ import { GlobalTestState, trimErrorStack } from "./testState";
 
 import type { RenderResult, RenderOptions } from "@testing-library/react";
 
-import type { ImportedDataState } from "../data/types";
-
 // moved to ./testState (a leaf, so the helpers it imports can use them);
 // re-exported here for tests
 export {
@@ -53,21 +51,13 @@ await preloadDialogs();
 
 type TestRenderFn = (
   ui: React.ReactElement,
-  options?: Omit<
-    RenderOptions & { localStorageData?: ImportedDataState },
-    "queries"
-  >,
+  options?: Omit<RenderOptions, "queries">,
 ) => Promise<RenderResult<typeof customQueries>>;
 
 const renderApp: TestRenderFn = async (ui, options) => {
   // when tests reuse Pointer instances let's reset the last
   // pointer poisitions so there's no leak between tests
   Pointer.resetAll();
-
-  if (options?.localStorageData) {
-    initLocalStorage(options.localStorageData);
-    delete options.localStorageData;
-  }
 
   const renderResult = render(ui, {
     queries: customQueries,
@@ -121,15 +111,6 @@ export * from "@testing-library/react";
 
 // override render method
 export { renderApp as render };
-
-const initLocalStorage = (data: ImportedDataState) => {
-  if (data.elements) {
-    localStorage.setItem("excalidraw", JSON.stringify(data.elements));
-  }
-  if (data.appState) {
-    localStorage.setItem("excalidraw-state", JSON.stringify(data.appState));
-  }
-};
 
 const originalGetBoundingClientRect =
   global.window.HTMLDivElement.prototype.getBoundingClientRect;

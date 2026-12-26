@@ -94,8 +94,6 @@ const sleep = (ms: number) => {
 beforeEach(async () => {
   unmountComponent();
 
-  localStorage.clear();
-
   mouse.reset();
 
   await render(

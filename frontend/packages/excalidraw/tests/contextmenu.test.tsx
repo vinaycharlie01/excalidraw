@@ -47,7 +47,6 @@ unmountComponent();
 
 const renderStaticScene = vi.spyOn(StaticScene, "renderStaticScene");
 beforeEach(() => {
-  localStorage.clear();
   renderStaticScene.mockClear();
   reseed(7);
 });
@@ -56,7 +55,6 @@ const { h } = window;
 
 describe("contextMenu element", () => {
   beforeEach(async () => {
-    localStorage.clear();
     renderStaticScene.mockClear();
     reseed(7);
     setDateTimeForTests("201933152653");

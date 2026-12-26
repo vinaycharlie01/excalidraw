@@ -41,7 +41,6 @@ import type { Zoom } from "../../types";
 
 describe("check rotated elements can be hit:", () => {
   beforeEach(async () => {
-    localStorage.clear();
     reseed(7);
     await render(<Excalidraw handleKeyboardGlobally={true} />);
   });
@@ -86,7 +85,6 @@ describe("hitElementItself cache", () => {
       elementsMap: new Map([]),
     });
 
-    localStorage.clear();
     reseed(7);
     await render(<Excalidraw handleKeyboardGlobally={true} />);
   });

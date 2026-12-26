@@ -74,7 +74,7 @@ export type EncryptedFile = { id: FileId; buffer: Uint8Array };
 export type SavedFiles = { savedFiles: FileId[]; erroredFiles: FileId[] };
 
 /** The images of rooms and shared drawings. */
-export interface FileStorage {
+export interface SharedFiles {
   /** Tells which files failed, and rejects when none could be tried. */
   save(owner: FileOwner, files: readonly EncryptedFile[]): Promise<SavedFiles>;
   load(owner: FileOwner, id: FileId): Promise<Uint8Array | null>;
@@ -168,7 +168,7 @@ export interface Downloads {
 export interface Ports {
   roomScenes: RoomScenes;
   roomServer: RoomServer;
-  files: FileStorage;
+  files: SharedFiles;
   sharedDrawings: SharedDrawings;
   ai: AI;
   workspace: Workspace;

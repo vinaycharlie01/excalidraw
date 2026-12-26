@@ -178,13 +178,12 @@
     },
     {
       "files": ["excalidraw-app/**/*.{ts,tsx}", "packages/**/*.{ts,tsx}"],
-      "excludedFiles": ["**/tests/**", "**/*.test.*"],
       "rules": {
         "no-restricted-syntax": [
           "error",
           {
             "selector": "Identifier[name=/^(localStorage|sessionStorage|indexedDB)$/]",
-            "message": "Nothing is stored in the browser: use the workspace (excalidraw-app/ports), or getEditorStorage() in the editor."
+            "message": "Nothing is stored in the browser: use the workspace (excalidraw-app/ports), or setPreference() in the editor."
           }
         ]
       }

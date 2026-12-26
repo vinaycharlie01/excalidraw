@@ -31,7 +31,7 @@ Object.defineProperty(window, "crypto", {
   },
 });
 
-vi.mock("../application/roomStorage", () => {
+vi.mock("../application/roomData", () => {
   const loadRoomScene = async () => null;
   const saveRoomScene = () => {};
   const isRoomSceneSaved = () => true;

@@ -134,7 +134,6 @@ const createFrame = () =>
 
 beforeEach(() => {
   unmountComponent();
-  localStorage.clear();
   mouse.reset();
 });
 

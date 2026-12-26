@@ -12,7 +12,6 @@ const renderStaticScene = vi.spyOn(StaticScene, "renderStaticScene");
 describe("Test <App/>", () => {
   beforeEach(async () => {
     unmountComponent();
-    localStorage.clear();
     renderStaticScene.mockClear();
     reseed(7);
   });

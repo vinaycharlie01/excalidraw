@@ -39,7 +39,6 @@ import { act, render } from "./test-utils";
 const { h } = window;
 
 beforeEach(async () => {
-  localStorage.clear();
   await render(<Excalidraw handleKeyboardGlobally={true} />);
   h.state.width = 1000;
   h.state.height = 1000;
