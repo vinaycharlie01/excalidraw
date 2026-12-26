@@ -23,9 +23,11 @@ jobs:
         working-directory: packages/excalidraw
         env:
           CI: true
-      - uses: andresz1/size-limit-action@e7493a72a44b113341c0cf6186ab49c17c4b65c1 # v1
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          build_script: build:esm
-          skip_step: install
-          directory: packages/excalidraw
+      # not size-limit-action: to compare with the base branch it runs
+      # `npm install`, which can't install a pnpm workspace
+      - name: Build
+        run: pnpm build:esm
+        working-directory: packages/excalidraw
+      - name: Check the size limits
+        run: pnpm exec size-limit
+        working-directory: packages/excalidraw
