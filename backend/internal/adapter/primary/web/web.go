@@ -1,0 +1,277 @@
+// Package web serves the React app, and over HTTP what it keeps on the server.
+package web
+
+import (
+	"encoding/json"
+	"errors"
+	"io"
+	"io/fs"
+	"log/slog"
+	"net/http"
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/vinaycharlie01/excalidraw/backend/internal/domain/drawing"
+	"github.com/vinaycharlie01/excalidraw/backend/internal/domain/export"
+	"github.com/vinaycharlie01/excalidraw/backend/internal/port"
+)
+
+const (
+	// maxDrawing is the size of the largest drawing.
+	maxDrawing = 16 << 20
+	// maxFile is FILE_UPLOAD_MAX_BYTES of the web app.
+	maxFile = 4 << 20
+)
+
+// Config is what the server is made of.
+type Config struct {
+	Storage  port.Storage
+	Exporter port.Exporter
+	Relay    http.Handler // for /socket.io/
+	App      fs.FS        // the built React app; nil for none
+	Origins  []string     // other origins whose pages may use the server
+	Log      *slog.Logger
+}
+
+type server struct{ Config }
+
+// New returns the handler for everything.
+func New(c Config) http.Handler {
+	s := &server{c}
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { _, _ = io.WriteString(w, "ok\n") })
+	mux.Handle("/socket.io/", c.Relay)
+
+	mux.HandleFunc("POST /api/v2/post/{$}", s.share)
+	mux.HandleFunc("GET /api/v2/{id}", s.shared)
+	mux.HandleFunc("GET /api/v1/rooms/{room}/scene", s.scene)
+	mux.HandleFunc("PUT /api/v1/rooms/{room}/scene", s.saveScene)
+	mux.HandleFunc("GET /api/v1/files/{owner}/{ownerID}/{id}", s.file)
+	mux.HandleFunc("PUT /api/v1/files/{owner}/{ownerID}/{id}", s.saveFile)
+	mux.HandleFunc("POST /api/v1/export/svg", s.svg)
+	mux.HandleFunc("/api/", http.NotFound)
+	if c.App != nil {
+		mux.Handle("/", app(c.App))
+	}
+	return s.allowOrigins(mux)
+}
+
+// allowOrigins sets the headers for pages of other origins.
+func (s *server) allowOrigins(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		h := w.Header()
+		h.Set("X-Content-Type-Options", "nosniff")
+		h.Set("Referrer-Policy", "origin")
+		if len(s.Origins) > 0 {
+			h.Add("Vary", "Origin")
+		}
+		if origin := r.Header.Get("Origin"); origin != "" && slices.Contains(s.Origins, origin) {
+			h.Set("Access-Control-Allow-Origin", origin)
+			h.Set("Access-Control-Expose-Headers", "ETag")
+			if r.Method == http.MethodOptions && r.Header.Get("Access-Control-Request-Method") != "" {
+				h.Set("Access-Control-Allow-Methods", "GET, POST, PUT")
+				h.Set("Access-Control-Allow-Headers", "Content-Type, If-Match, If-None-Match")
+				w.WriteHeader(http.StatusNoContent)
+				return
+			}
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+// fail answers with an error, in the shape the web app looks for.
+func (s *server) fail(w http.ResponseWriter, r *http.Request, err error) {
+	status, class := http.StatusInternalServerError, "InternalError"
+	message := "Something went wrong on the server."
+	var tooLarge *http.MaxBytesError
+	switch {
+	case errors.As(err, &tooLarge):
+		status, class = http.StatusRequestEntityTooLarge, "RequestTooLargeError"
+		message = "The limit is " + strconv.FormatInt(tooLarge.Limit>>20, 10) + " MiB."
+	case errors.Is(err, port.ErrNotFound), errors.Is(err, port.ErrInvalidID):
+		status, class, message = http.StatusNotFound, "NotFoundError", "There is nothing at this address."
+	case errors.Is(err, port.ErrConflict):
+		status, class, message = http.StatusPreconditionFailed, "ConflictError", "The drawing was changed meanwhile."
+	case errors.Is(err, errRequest), errors.Is(err, drawing.ErrNotDrawing), errors.Is(err, export.ErrNoFrame):
+		status, class, message = http.StatusBadRequest, "BadRequestError", err.Error()
+	case r.Context().Err() != nil:
+		return // nobody is left to answer
+	default:
+		s.Log.Error("request failed", "method", r.Method, "error", err)
+	}
+	writeJSON(w, status, map[string]string{"error_class": class, "message": message})
+}
+
+func writeJSON(w http.ResponseWriter, status int, v any) {
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Cache-Control", "no-store")
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(v) // the client is gone if it fails
+}
+
+var errRequest = errors.New("bad request")
+
+func body(w http.ResponseWriter, r *http.Request, limit int64) ([]byte, error) {
+	data, err := io.ReadAll(http.MaxBytesReader(w, r.Body, limit))
+	switch tooLarge := (*http.MaxBytesError)(nil); {
+	case errors.As(err, &tooLarge):
+		return nil, err
+	case err != nil, len(data) == 0:
+		return nil, errors.Join(errRequest, errors.New("the body is empty or was cut off"))
+	}
+	return data, nil
+}
+
+// writeData answers with encrypted data.
+func writeData(w http.ResponseWriter, cache string, data []byte) {
+	w.Header().Set("Content-Type", "application/octet-stream")
+	w.Header().Set("Content-Length", strconv.Itoa(len(data)))
+	w.Header().Set("Cache-Control", cache)
+	_, _ = w.Write(data) //nolint:gosec // never shown: see the content type and nosniff
+}
+
+const (
+	forever = "public, max-age=31536000"
+	never   = "no-store"
+)
+
+func (s *server) share(w http.ResponseWriter, r *http.Request) {
+	data, err := body(w, r, maxDrawing)
+	if err != nil {
+		s.fail(w, r, err)
+		return
+	}
+	id, err := s.Storage.Share(r.Context(), data)
+	if err != nil {
+		s.fail(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]string{"id": id})
+}
+
+func (s *server) shared(w http.ResponseWriter, r *http.Request) {
+	data, err := s.Storage.Shared(r.Context(), r.PathValue("id"))
+	if err != nil {
+		s.fail(w, r, err)
+		return
+	}
+	writeData(w, forever, data)
+}
+
+func (s *server) scene(w http.ResponseWriter, r *http.Request) {
+	data, version, err := s.Storage.Scene(r.Context(), r.PathValue("room"))
+	if err != nil {
+		s.fail(w, r, err)
+		return
+	}
+	w.Header().Set("ETag", strconv.Quote(version))
+	writeData(w, never, data)
+}
+
+// saveScene needs If-Match with the version that is replaced, or
+// "If-None-Match: *" for a new room.
+func (s *server) saveScene(w http.ResponseWriter, r *http.Request) {
+	version := strings.Trim(r.Header.Get("If-Match"), `"`)
+	if version == "" && r.Header.Get("If-None-Match") != "*" {
+		s.fail(w, r, errors.Join(errRequest, errors.New("either If-Match or If-None-Match: * is required")))
+		return
+	}
+	data, err := body(w, r, maxDrawing)
+	if err != nil {
+		s.fail(w, r, err)
+		return
+	}
+	version, err = s.Storage.SaveScene(r.Context(), r.PathValue("room"), version, data)
+	if err != nil {
+		s.fail(w, r, err)
+		return
+	}
+	w.Header().Set("ETag", strconv.Quote(version))
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func fileRef(r *http.Request) port.FileRef {
+	return port.FileRef{
+		Owner: port.FileOwner(r.PathValue("owner")), OwnerID: r.PathValue("ownerID"), ID: r.PathValue("id"),
+	}
+}
+
+func (s *server) file(w http.ResponseWriter, r *http.Request) {
+	data, err := s.Storage.File(r.Context(), fileRef(r))
+	if err != nil {
+		s.fail(w, r, err)
+		return
+	}
+	writeData(w, forever, data)
+}
+
+func (s *server) saveFile(w http.ResponseWriter, r *http.Request) {
+	data, err := body(w, r, maxFile)
+	if err == nil {
+		err = s.Storage.SaveFile(r.Context(), fileRef(r), data)
+	}
+	if err != nil {
+		s.fail(w, r, err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
+// svg turns the .excalidraw file in the body into an image.
+func (s *server) svg(w http.ResponseWriter, r *http.Request) {
+	request, err := exportRequest(r)
+	if err != nil {
+		s.fail(w, r, err)
+		return
+	}
+	data, err := body(w, r, maxDrawing)
+	if err != nil {
+		s.fail(w, r, err)
+		return
+	}
+	svg, err := s.Exporter.SVG(r.Context(), data, request)
+	if incomplete := (*port.Incomplete)(nil); err != nil && !errors.As(err, &incomplete) {
+		s.fail(w, r, err)
+		return
+	}
+	h := w.Header()
+	h.Set("Content-Type", "image/svg+xml; charset=utf-8")
+	h.Set("Cache-Control", never)
+	// the drawing is anybody's: it must not act as a page of this server
+	h.Set("Content-Security-Policy", "sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:")
+	_, _ = io.WriteString(w, svg)
+}
+
+func exportRequest(r *http.Request) (port.ExportRequest, error) {
+	q := r.URL.Query()
+	var e port.ExportRequest
+	e.Background, e.Frame = q.Get("background"), q.Get("frame")
+	for name, to := range map[string]*bool{"dark": &e.Dark, "transparent": &e.NoBackground, "noFonts": &e.NoFonts} {
+		if q.Has(name) {
+			on, err := strconv.ParseBool(q.Get(name))
+			if err != nil {
+				return e, errors.Join(errRequest, errors.New(name+" must be true or false"))
+			}
+			*to = on
+		}
+	}
+	const most = 1e6
+	for name, set := range map[string]func(float64){
+		"padding": func(x float64) { e.Padding = &x },
+		"width":   func(x float64) { e.Width = &x },
+		"height":  func(x float64) { e.Height = &x },
+		"scale":   func(x float64) { e.Scale = x },
+		"side":    func(x float64) { e.Side = x },
+		"maxSide": func(x float64) { e.MaxSide = x },
+	} {
+		if q.Has(name) {
+			x, err := strconv.ParseFloat(q.Get(name), 64)
+			if err != nil || !(x >= 0) || x > most {
+				return e, errors.Join(errRequest, errors.New(name+" must be a number from 0 to 1000000"))
+			}
+			set(x)
+		}
+	}
+	return e, nil
+}
