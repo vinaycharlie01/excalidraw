@@ -3,8 +3,9 @@ import { API } from "@excalidraw/excalidraw/tests/helpers/api";
 import { act, render, waitFor } from "@excalidraw/excalidraw/tests/test-utils";
 import { vi } from "vitest";
 
-import ExcalidrawApp from "../App";
-import { INITIAL_SCENE_UPDATE_TIMEOUT } from "../app_constants";
+import "../composition";
+import ExcalidrawApp from "../adapters/primary/ui/App";
+import { INITIAL_SCENE_UPDATE_TIMEOUT } from "../domain/constants";
 
 const mocks = vi.hoisted(() => {
   const handlers = new Map<string, Set<(...args: any[]) => void>>();
@@ -35,19 +36,15 @@ const mocks = vi.hoisted(() => {
     connect: vi.fn(() => socket),
     trigger: (event: string, ...args: unknown[]) =>
       handlers.get(event)?.forEach((handler) => handler(...args)),
-    saveToFirebase: vi.fn(),
+    saveRoomScene: vi.fn(),
   };
 });
 
-vi.mock("../../excalidraw-app/data/firebase.ts", () => ({
-  loadFromFirebase: async () => null,
-  saveToFirebase: mocks.saveToFirebase,
-  isSavedToFirebase: () => true,
-  loadFilesFromFirebase: async () => ({ loadedFiles: [], erroredFiles: [] }),
-  saveFilesToFirebase: async () => ({
-    savedFiles: new Map(),
-    erroredFiles: new Map(),
-  }),
+vi.mock("../application/roomStorage", () => ({
+  loadRoomScene: async () => null,
+  saveRoomScene: mocks.saveRoomScene,
+  isRoomSceneSaved: () => true,
+  loadFiles: async () => ({ loadedFiles: [], erroredFiles: [] }),
 }));
 
 vi.mock("socket.io-client", () => ({ default: mocks.connect }));
@@ -79,8 +76,8 @@ describe("collaboration when unmounted", () => {
     mocks.handlers.clear();
     mocks.socket.close.mockClear();
     mocks.connect.mockClear();
-    mocks.saveToFirebase.mockReset();
-    mocks.saveToFirebase.mockResolvedValue(null);
+    mocks.saveRoomScene.mockReset();
+    mocks.saveRoomScene.mockResolvedValue(null);
   });
 
   it("closes its connection", async () => {
@@ -97,7 +94,7 @@ describe("collaboration when unmounted", () => {
     await joinRoom();
 
     const saves: { roomId: string | null; ids: string[] }[] = [];
-    mocks.saveToFirebase.mockImplementation(
+    mocks.saveRoomScene.mockImplementation(
       async (portal: { roomId: string | null }, elements: { id: string }[]) => {
         saves.push({
           roomId: portal.roomId,

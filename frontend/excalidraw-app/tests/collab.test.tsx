@@ -14,7 +14,8 @@ import {
   type EphemeralIncrement,
 } from "@excalidraw/history";
 
-import ExcalidrawApp from "../App";
+import "../composition";
+import ExcalidrawApp from "../adapters/primary/ui/App";
 
 const { h } = window;
 
@@ -29,25 +30,20 @@ Object.defineProperty(window, "crypto", {
   },
 });
 
-vi.mock("../../excalidraw-app/data/firebase.ts", () => {
-  const loadFromFirebase = async () => null;
-  const saveToFirebase = () => {};
-  const isSavedToFirebase = () => true;
-  const loadFilesFromFirebase = async () => ({
+vi.mock("../application/roomStorage", () => {
+  const loadRoomScene = async () => null;
+  const saveRoomScene = () => {};
+  const isRoomSceneSaved = () => true;
+  const loadFiles = async () => ({
     loadedFiles: [],
     erroredFiles: [],
   });
-  const saveFilesToFirebase = async () => ({
-    savedFiles: new Map(),
-    erroredFiles: new Map(),
-  });
 
   return {
-    loadFromFirebase,
-    saveToFirebase,
-    isSavedToFirebase,
-    loadFilesFromFirebase,
-    saveFilesToFirebase,
+    loadRoomScene,
+    saveRoomScene,
+    isRoomSceneSaved,
+    loadFiles,
   };
 });
 

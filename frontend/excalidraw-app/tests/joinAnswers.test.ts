@@ -4,7 +4,7 @@ import {
   JOIN_ANSWER_MAX_WAIT,
   JOIN_ANSWER_STEP,
   JoinAnswers,
-} from "../collab/joinAnswers";
+} from "../domain/joinAnswers";
 
 describe("whose turn it is to send the scene to a user that joined", () => {
   beforeEach(() => {

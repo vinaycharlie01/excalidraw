@@ -4,8 +4,9 @@ import { API } from "@excalidraw/excalidraw/tests/helpers/api";
 import { act, render, waitFor } from "@excalidraw/excalidraw/tests/test-utils";
 import { vi } from "vitest";
 
-import ExcalidrawApp from "../App";
-import { SYNC_FULL_SCENE_INTERVAL_MS, WS_SUBTYPES } from "../app_constants";
+import "../composition";
+import ExcalidrawApp from "../adapters/primary/ui/App";
+import { SYNC_FULL_SCENE_INTERVAL_MS, WS_SUBTYPES } from "../domain/constants";
 
 const { h } = window;
 
@@ -39,20 +40,16 @@ const mocks = vi.hoisted(() => {
       handlers.get(event)?.forEach((handler) => handler(...args)),
     // what the room has saved
     stored: { elements: null as readonly unknown[] | null },
-    loadFromFirebase: vi.fn(),
-    saveToFirebase: vi.fn(),
+    loadRoomScene: vi.fn(),
+    saveRoomScene: vi.fn(),
   };
 });
 
-vi.mock("../../excalidraw-app/data/firebase.ts", () => ({
-  loadFromFirebase: mocks.loadFromFirebase,
-  saveToFirebase: mocks.saveToFirebase,
-  isSavedToFirebase: () => true,
-  loadFilesFromFirebase: async () => ({ loadedFiles: [], erroredFiles: [] }),
-  saveFilesToFirebase: async () => ({
-    savedFiles: new Map(),
-    erroredFiles: new Map(),
-  }),
+vi.mock("../application/roomStorage", () => ({
+  loadRoomScene: mocks.loadRoomScene,
+  saveRoomScene: mocks.saveRoomScene,
+  isRoomSceneSaved: () => true,
+  loadFiles: async () => ({ loadedFiles: [], erroredFiles: [] }),
 }));
 
 vi.mock("socket.io-client", () => ({ default: () => mocks.socket }));
@@ -76,12 +73,10 @@ describe("collaboration after a reconnect", () => {
   beforeEach(() => {
     mocks.handlers.clear();
     mocks.stored.elements = null;
-    mocks.loadFromFirebase.mockReset();
-    mocks.loadFromFirebase.mockImplementation(
-      async () => mocks.stored.elements,
-    );
-    mocks.saveToFirebase.mockReset();
-    mocks.saveToFirebase.mockResolvedValue(null);
+    mocks.loadRoomScene.mockReset();
+    mocks.loadRoomScene.mockImplementation(async () => mocks.stored.elements);
+    mocks.saveRoomScene.mockReset();
+    mocks.saveRoomScene.mockResolvedValue(null);
   });
 
   afterEach(() => {
@@ -102,7 +97,7 @@ describe("collaboration after a reconnect", () => {
     await act(async () => {
       mocks.trigger("connect");
     });
-    expect(mocks.loadFromFirebase).not.toHaveBeenCalled();
+    expect(mocks.loadRoomScene).not.toHaveBeenCalled();
 
     await act(async () => {
       mocks.trigger("first-in-room");
@@ -110,7 +105,7 @@ describe("collaboration after a reconnect", () => {
     await waitFor(() => {
       expect(window.collab.portal.socketInitialized).toBe(true);
     });
-    expect(mocks.loadFromFirebase).toHaveBeenCalledTimes(1);
+    expect(mocks.loadRoomScene).toHaveBeenCalledTimes(1);
 
     // drawn here while disconnected
     const [local] = syncInvalidIndices([rectangle("local")]);
@@ -127,7 +122,7 @@ describe("collaboration after a reconnect", () => {
     });
     await flush();
 
-    expect(mocks.loadFromFirebase).toHaveBeenCalledTimes(2);
+    expect(mocks.loadRoomScene).toHaveBeenCalledTimes(2);
     expect(sceneIds()).toEqual(["local", "saved"]);
 
     // collaborators save in batches: what they did right before the
@@ -140,11 +135,11 @@ describe("collaboration after a reconnect", () => {
     );
     await flush();
 
-    expect(mocks.loadFromFirebase).toHaveBeenCalledTimes(3);
+    expect(mocks.loadRoomScene).toHaveBeenCalledTimes(3);
     expect(sceneIds()).toEqual(["late", "local", "saved"]);
 
     // what was drawn while disconnected is saved
-    const savedElements = mocks.saveToFirebase.mock.calls.flatMap(
+    const savedElements = mocks.saveRoomScene.mock.calls.flatMap(
       ([, elements]) => elements.map((element: { id: string }) => element.id),
     );
     expect(savedElements).toContain("local");
@@ -189,7 +184,7 @@ describe("collaboration after a reconnect", () => {
       mocks.trigger("first-in-room");
     });
     await waitFor(() => {
-      expect(mocks.loadFromFirebase).toHaveBeenCalled();
+      expect(mocks.loadRoomScene).toHaveBeenCalled();
     });
     await act(async () => {});
 
@@ -218,7 +213,7 @@ describe("collaboration after a reconnect", () => {
       mocks.trigger("connect");
     });
     await flush();
-    expect(mocks.loadFromFirebase).toHaveBeenCalledTimes(2);
+    expect(mocks.loadRoomScene).toHaveBeenCalledTimes(2);
 
     await act(async () => {
       window.collab.stopCollaboration(false);
@@ -227,6 +222,6 @@ describe("collaboration after a reconnect", () => {
       vi.advanceTimersByTimeAsync(SYNC_FULL_SCENE_INTERVAL_MS + 5000),
     );
 
-    expect(mocks.loadFromFirebase).toHaveBeenCalledTimes(2);
+    expect(mocks.loadRoomScene).toHaveBeenCalledTimes(2);
   });
 });

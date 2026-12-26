@@ -7,9 +7,10 @@ import { API } from "@excalidraw/excalidraw/tests/helpers/api";
 import { act, render, waitFor } from "@excalidraw/excalidraw/tests/test-utils";
 import { vi } from "vitest";
 
-import ExcalidrawApp from "../App";
-import { WS_EVENTS, WS_SUBTYPES } from "../app_constants";
-import { JOIN_ANSWER_STEP } from "../collab/joinAnswers";
+import "../composition";
+import ExcalidrawApp from "../adapters/primary/ui/App";
+import { WS_EVENTS, WS_SUBTYPES } from "../domain/constants";
+import { JOIN_ANSWER_STEP } from "../domain/joinAnswers";
 
 const { h } = window;
 
@@ -52,15 +53,11 @@ const mocks = vi.hoisted(() => {
   };
 });
 
-vi.mock("../../excalidraw-app/data/firebase.ts", () => ({
-  loadFromFirebase: async () => null,
-  saveToFirebase: async () => null,
-  isSavedToFirebase: () => true,
-  loadFilesFromFirebase: async () => ({ loadedFiles: [], erroredFiles: [] }),
-  saveFilesToFirebase: async () => ({
-    savedFiles: new Map(),
-    erroredFiles: new Map(),
-  }),
+vi.mock("../application/roomStorage", () => ({
+  loadRoomScene: async () => null,
+  saveRoomScene: async () => null,
+  isRoomSceneSaved: () => true,
+  loadFiles: async () => ({ loadedFiles: [], erroredFiles: [] }),
 }));
 
 vi.mock("socket.io-client", () => ({ default: () => mocks.socket }));

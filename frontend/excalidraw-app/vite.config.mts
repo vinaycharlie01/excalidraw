@@ -9,8 +9,8 @@ import { createHtmlPlugin } from "vite-plugin-html";
 import Sitemap from "vite-plugin-sitemap";
 import { woff2BrowserPlugin } from "../scripts/woff2/woff2-vite-plugins";
 
-import { APP_ROUTES } from "./app_routes";
-import { MERMAID_CHUNKS_LIST_NAME } from "./data/cacheMermaidChunks";
+import { APP_ROUTES } from "./domain/routes";
+import { MERMAID_CHUNKS_LIST_NAME } from "./adapters/secondary/browser/cacheMermaidChunks";
 
 import type { Plugin, Rollup } from "vite";
 

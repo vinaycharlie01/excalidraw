@@ -19,8 +19,6 @@ import type { AllPossibleKeys } from "@excalidraw/common/utility-types";
 
 import type { History } from "@excalidraw/history";
 
-import { STORAGE_KEYS } from "../../../excalidraw-app/app_constants";
-
 import "./matchers";
 
 import { Pointer, UI } from "./helpers/ui";
@@ -120,16 +118,10 @@ export { renderApp as render };
 
 const initLocalStorage = (data: ImportedDataState) => {
   if (data.elements) {
-    localStorage.setItem(
-      STORAGE_KEYS.LOCAL_STORAGE_ELEMENTS,
-      JSON.stringify(data.elements),
-    );
+    localStorage.setItem("excalidraw", JSON.stringify(data.elements));
   }
   if (data.appState) {
-    localStorage.setItem(
-      STORAGE_KEYS.LOCAL_STORAGE_APP_STATE,
-      JSON.stringify(data.appState),
-    );
+    localStorage.setItem("excalidraw-state", JSON.stringify(data.appState));
   }
 };
 

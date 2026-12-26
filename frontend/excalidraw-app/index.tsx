@@ -2,9 +2,10 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { registerSW } from "virtual:pwa-register";
 
-import "../excalidraw-app/sentry";
+// first: the app expects its ports to be there
+import "./composition";
 
-import ExcalidrawApp from "./App";
+import ExcalidrawApp from "./adapters/primary/ui/App";
 
 // the entry's JavaScript and CSS loaded and ran (`scripts/stats/perf.mjs`)
 performance.mark("excalidraw:app-start");

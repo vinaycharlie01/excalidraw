@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 
-import { APP_ROUTES } from "../app_routes";
+import { APP_ROUTES } from "../domain/routes";
 
 const SERVER = "../../../backend/internal/adapter/primary/web/app.go";
 

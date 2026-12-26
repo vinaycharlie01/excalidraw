@@ -4,7 +4,7 @@ import {
   paceReconnects,
   PROMPT_RECONNECT_JITTER,
   RECONNECT_PACING,
-} from "../collab/reconnectPacing";
+} from "../adapters/secondary/reconnectPacing";
 
 import type { Socket } from "socket.io-client";
 

@@ -87,6 +87,102 @@
       "rules": {
         "import/no-cycle": "off"
       }
+    },
+    {
+      "files": ["excalidraw-app/**/*.{ts,tsx}"],
+      "excludedFiles": ["excalidraw-app/tests/**"],
+      "rules": {
+        "import/no-restricted-paths": [
+          "error",
+          {
+            "zones": [
+              {
+                "target": "./excalidraw-app/domain",
+                "from": "./excalidraw-app/ports",
+                "message": "The domain knows nothing of the other layers."
+              },
+              {
+                "target": "./excalidraw-app/domain",
+                "from": "./excalidraw-app/application",
+                "message": "The domain knows nothing of the other layers."
+              },
+              {
+                "target": "./excalidraw-app/domain",
+                "from": "./excalidraw-app/adapters",
+                "message": "The domain knows nothing of the other layers."
+              },
+              {
+                "target": "./excalidraw-app/ports",
+                "from": "./excalidraw-app/application",
+                "message": "Ports only know the domain."
+              },
+              {
+                "target": "./excalidraw-app/ports",
+                "from": "./excalidraw-app/adapters",
+                "message": "Ports only know the domain."
+              },
+              {
+                "target": "./excalidraw-app/application",
+                "from": "./excalidraw-app/adapters",
+                "message": "Go through a port."
+              },
+              {
+                "target": "./excalidraw-app/adapters/primary",
+                "from": "./excalidraw-app/adapters/secondary",
+                "message": "Go through a port."
+              },
+              {
+                "target": "./excalidraw-app/adapters/secondary",
+                "from": "./excalidraw-app/adapters/primary",
+                "message": "Adapters don't know each other."
+              },
+              {
+                "target": "./excalidraw-app/adapters/secondary",
+                "from": "./excalidraw-app/application",
+                "message": "Secondary adapters only know the ports."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["excalidraw-app/{domain,ports,application}/**/*.{ts,tsx}", "excalidraw-app/adapters/primary/**/*.{ts,tsx}"],
+      "excludedFiles": ["excalidraw-app/application/state.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "jotai",
+                "message": "Do not import from \"jotai\" directly. Use our app-specific modules (\"editor-jotai\" or \"app-jotai\")."
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["idb-keyval", "firebase", "firebase/*", "socket.io-client", "@sentry/*", "i18next-browser-languagedetector"],
+                "message": "Only adapters/secondary may use it: go through a port (excalidraw-app/ports)."
+              }
+            ]
+          }
+        ],
+        "no-restricted-globals": [
+          "error",
+          {
+            "name": "fetch",
+            "message": "Only adapters/secondary may use it: go through a port (excalidraw-app/ports)."
+          },
+          {
+            "name": "localStorage",
+            "message": "Only adapters/secondary may use it: go through a port (excalidraw-app/ports)."
+          },
+          {
+            "name": "indexedDB",
+            "message": "Only adapters/secondary may use it: go through a port (excalidraw-app/ports)."
+          }
+        ]
+      }
     }
   ],
   "settings": {

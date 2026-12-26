@@ -92,7 +92,7 @@ const BLOCKED_URLS = [
 /** The app marks when its entry module runs (`excalidraw-app/index.tsx`), ending the "HTML + JS" phase. */
 const APP_START_MARK = "excalidraw:app-start";
 
-/** The app's local storage keys (`STORAGE_KEYS` in `excalidraw-app/app_constants.ts`). */
+/** The app's local storage keys (`KEYS` in `excalidraw-app/adapters/secondary/browser/storage.ts`). */
 const STORAGE_KEYS = { elements: "excalidraw", appState: "excalidraw-state" };
 
 const LARGE_SCENE_GRID = {
