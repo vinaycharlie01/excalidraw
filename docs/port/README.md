@@ -34,7 +34,22 @@ Everything except the export is encrypted in the browser. The key is only in the
 
 As with Firebase, whoever knows the id of a room can write to it. There are no accounts and no limit on how much is stored, so don't open the server to the internet without a proxy that limits requests.
 
-Data is in files under `-data`. Only one server can use the folder, and all members of a room must be on the same server.
+All members of a room must be on the same server.
+
+## Storage
+
+|  | Where | For |
+| --- | --- | --- |
+| Default | Files under `-data`, for one server only | Trying it out, a small server |
+| `DATABASE_URL` is set | PostgreSQL | Everything else; several servers can share it |
+
+```sh
+DATABASE_URL='postgres://user:password@host/database' task serve
+```
+
+`docker-compose.server.yml` starts the server with a database. The server makes and updates its tables when it starts. Data isn't moved from files to the database.
+
+The SQL is in `internal/adapter/secondary/postgres`. Tables are in `migrations`, which [goose](https://github.com/pressly/goose) applies, and queries in `queries`, from which [sqlc](https://sqlc.dev) generates the package `db`. To change a table, add a migration and run `task generate`.
 
 Not replaced, and used by the web app as before: the library site, Excalidraw+, the AI features, and the CDN and analytics addresses in `index.html`.
 
@@ -48,7 +63,7 @@ Hexagonal; dependencies point inwards only.
 | `internal/port` | Incoming and outgoing interfaces | domain |
 | `internal/service` | Use cases | domain, port |
 | `internal/adapter/primary/*` | Ways in: command line (`cli`), HTTP (`web`), collaboration (`socketio`) | port, domain |
-| `internal/adapter/secondary/*` | Ways out: fonts (`fonts`), files (`disk`) | port, domain |
+| `internal/adapter/secondary/*` | Ways out: fonts (`fonts`), files (`disk`), database (`postgres`) | port, domain |
 | `cmd/*` | Composition roots | everything |
 
 ## Export from the command line

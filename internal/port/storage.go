@@ -57,6 +57,6 @@ type Blobs interface {
 	// Put stores the data, in place of what was there.
 	Put(ctx context.Context, key string, data []byte) error
 	// Update stores what change returns for the current data, which is nil when
-	// there is none. Nobody else changes the key meanwhile.
+	// there is none. Updates of the same key take turns.
 	Update(ctx context.Context, key string, change func(old []byte) ([]byte, error)) error
 }

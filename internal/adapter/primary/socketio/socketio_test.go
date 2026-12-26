@@ -103,42 +103,70 @@ func TestConversation(t *testing.T) {
 // TestMalformed checks that the server drops a client that breaks the rules.
 func TestMalformed(t *testing.T) {
 	url := serve(t)
-	for _, text := range []string{"", "x", "4", "45", "45x-[]", "459-[]", "450-[", "42[]", "42{}", "42[1]", "40",
-		`450-["server-broadcast","r",{"_placeholder":true,"num":0}]`} {
-		b := dial(t, url)
-		b.send(text)
-		if _, data, err := b.ws.Read(t.Context()); err == nil {
-			t.Errorf("%q was answered with %q", text, data)
-		}
+	for _, c := range []struct{ name, text string }{
+		{"empty", ""},
+		{"unknown packet", "x"},
+		{"no message", "4"},
+		{"no attachment count", "45"},
+		{"wrong attachment count", "45x-[]"},
+		{"too many attachments", "459-[]"},
+		{"cut off", "450-["},
+		{"no event", "42[]"},
+		{"not a list", "42{}"},
+		{"event is not text", "42[1]"},
+		{"connected twice", "40"},
+		{"attachment that isn't there", `450-["server-broadcast","r",{"_placeholder":true,"num":0}]`},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			b := dial(t, url)
+			b.send(c.text)
+			if _, data, err := b.ws.Read(t.Context()); err == nil {
+				t.Errorf("answered with %q", data)
+			}
+		})
 	}
-	b := dial(t, url)
-	b.send(`42["unknown",1]`)
-	b.send(`42["join-room",{}]`)
-	b.send("40/admin,")
-	b.expect(`44/admin,{"message":"Invalid namespace"}`)
+}
+
+// TestIgnored checks that the server stays connected to a client that sends
+// what it doesn't know.
+func TestIgnored(t *testing.T) {
+	url := serve(t)
+	for _, c := range []struct{ name, text string }{
+		{"unknown event", `42["unknown",1]`},
+		{"room is not text", `42["join-room",{}]`},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			b := dial(t, url)
+			b.send(c.text)
+			b.send("40/admin,")
+			b.expect(`44/admin,{"message":"Invalid namespace"}`)
+		})
+	}
 }
 
 func TestRefused(t *testing.T) {
 	url := serve(t)
 	for _, c := range []struct {
-		url, origin string
-		status      int
+		name, url, origin string
+		status            int
 	}{
-		{url, "http://other.test", http.StatusForbidden},
-		{strings.Replace(url, "websocket", "polling", 1), "", http.StatusBadRequest},
-		{strings.Replace(url, "EIO=4", "EIO=3", 1), "", http.StatusBadRequest},
-		{url, "http://friend.test", http.StatusSwitchingProtocols},
+		{"other site", url, "http://other.test", http.StatusForbidden},
+		{"polling", strings.Replace(url, "websocket", "polling", 1), "", http.StatusBadRequest},
+		{"old protocol", strings.Replace(url, "EIO=4", "EIO=3", 1), "", http.StatusBadRequest},
+		{"allowed site", url, "http://friend.test", http.StatusSwitchingProtocols},
 	} {
-		h := http.Header{}
-		if c.origin != "" {
-			h.Set("Origin", c.origin)
-		}
-		ws, r, _ := websocket.Dial(t.Context(), c.url, &websocket.DialOptions{HTTPHeader: h}) //nolint:bodyclose // the library closes it
-		if ws != nil {
-			_ = ws.CloseNow()
-		}
-		if r == nil || r.StatusCode != c.status {
-			t.Errorf("%s from %q: %v, want status %d", c.url, c.origin, r, c.status)
-		}
+		t.Run(c.name, func(t *testing.T) {
+			h := http.Header{}
+			if c.origin != "" {
+				h.Set("Origin", c.origin)
+			}
+			ws, r, _ := websocket.Dial(t.Context(), c.url, &websocket.DialOptions{HTTPHeader: h}) //nolint:bodyclose // the library closes it
+			if ws != nil {
+				_ = ws.CloseNow()
+			}
+			if r == nil || r.StatusCode != c.status {
+				t.Errorf("answer %v, want status %d", r, c.status)
+			}
+		})
 	}
 }

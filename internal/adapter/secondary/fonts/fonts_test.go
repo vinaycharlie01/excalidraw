@@ -2,6 +2,7 @@ package fonts
 
 import (
 	"encoding/json"
+	"fmt"
 	"math"
 	"os"
 	"strings"
@@ -94,8 +95,10 @@ func TestMalformedFont(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, size := range []int{0, 10, 48, 60, len(good) / 2} {
-		if _, err := parseWOFF2(good[:size]); err == nil {
-			t.Errorf("a font cut off after %d bytes was read", size)
-		}
+		t.Run(fmt.Sprintf("%d bytes", size), func(t *testing.T) {
+			if _, err := parseWOFF2(good[:size]); err == nil {
+				t.Error("read")
+			}
+		})
 	}
 }

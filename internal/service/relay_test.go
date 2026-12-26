@@ -2,7 +2,6 @@ package service
 
 import (
 	"encoding/json"
-	"fmt"
 	"slices"
 	"testing"
 
@@ -60,26 +59,27 @@ func room(t *testing.T) (r *Relay, a, b, c *fakePeer) {
 }
 
 func TestBroadcast(t *testing.T) {
-	outsider := &fakePeer{id: "x"}
-	for i, c := range []struct {
+	for _, c := range []struct {
+		name     string
 		from     int // of a, b, c and the outsider
 		to       string
 		format   port.MessageFormat
 		volatile bool
 		want     [3]bool
 	}{
-		{0, "room", port.FormatCompact, false, [3]bool{false, true, false}},
-		{0, "room", port.FormatCompact, true, [3]bool{false, true, false}},
-		{0, "room", port.FormatFirst, false, [3]bool{false, false, true}}, // a copy
-		{2, "room", port.FormatFirst, false, [3]bool{true, true, false}},
-		{3, "room", port.FormatFirst, false, [3]bool{true, true, true}}, // about to come back
-		{0, "b", port.FormatCompact, false, [3]bool{false, true, false}},
-		{0, "b", port.FormatFirst, false, [3]bool{false, true, false}},
-		{0, "c", port.FormatFirst, false, [3]bool{false, false, true}},
-		{0, "c", port.FormatCompact, false, [3]bool{}},
-		{0, "elsewhere", port.FormatFirst, false, [3]bool{}},
+		{"to the room", 0, "room", port.FormatCompact, false, [3]bool{false, true, false}},
+		{"volatile", 0, "room", port.FormatCompact, true, [3]bool{false, true, false}},
+		{"copy for c", 0, "room", port.FormatFirst, false, [3]bool{false, false, true}}, // a copy
+		{"from c", 2, "room", port.FormatFirst, false, [3]bool{true, true, false}},
+		{"from outside", 3, "room", port.FormatFirst, false, [3]bool{true, true, true}}, // about to come back
+		{"to b", 0, "b", port.FormatCompact, false, [3]bool{false, true, false}},
+		{"to b, first format", 0, "b", port.FormatFirst, false, [3]bool{false, true, false}},
+		{"to c", 0, "c", port.FormatFirst, false, [3]bool{false, false, true}},
+		{"to c, who can't read it", 0, "c", port.FormatCompact, false, [3]bool{}},
+		{"to nobody", 0, "elsewhere", port.FormatFirst, false, [3]bool{}},
 	} {
-		t.Run(fmt.Sprint(i), func(t *testing.T) {
+		t.Run(c.name, func(t *testing.T) {
+			outsider := &fakePeer{id: "x"}
 			r, a, b, legacy := room(t)
 			r.Connect(outsider)
 			peers := []*fakePeer{a, b, legacy, outsider}
@@ -102,27 +102,66 @@ func TestBroadcast(t *testing.T) {
 	}
 }
 
+// TestFollow does one thing after the other in the same room.
 func TestFollow(t *testing.T) {
 	r, a, b, c := room(t)
 	view := port.Message{To: "follow@a", Format: port.FormatFirst, Content: []any{1}}
-	r.Follow(b, "a", true)
-	r.Follow(b, "a", true)
-	a.expect(t, `user-follow-room-change ["b"]`, `user-follow-room-change ["b"]`)
-	r.Broadcast(a, view)
-	b.expect(t, "client-broadcast 1")
-	c.expect(t)
-	r.Broadcast(c, view) // not c's followers
-	b.expect(t)
-	r.Follow(c, "a", true)
-	a.expect(t, `user-follow-room-change ["b","c"]`)
-	r.Follow(b, "a", false)
-	a.expect(t, `user-follow-room-change ["c"]`)
-	r.Disconnect(c)
-	a.expect(t, `room-user-change ["a","b"] {"legacy":[]}`, `user-follow-room-change []`)
-	r.Follow(b, "a", true)
-	r.Disconnect(a)
-	r.Follow(b, "a", false) // is gone
-	r.Disconnect(b)
+	for _, step := range []struct {
+		name                string
+		do                  func()
+		wantA, wantB, wantC []string
+	}{
+		{
+			name:  "b follows a",
+			do:    func() { r.Follow(b, "a", true) },
+			wantA: []string{`user-follow-room-change ["b"]`},
+		}, {
+			name:  "again",
+			do:    func() { r.Follow(b, "a", true) },
+			wantA: []string{`user-follow-room-change ["b"]`},
+		}, {
+			name:  "a shows its view",
+			do:    func() { r.Broadcast(a, view) },
+			wantB: []string{"client-broadcast 1"},
+		}, {
+			name: "c can't show a's view",
+			do:   func() { r.Broadcast(c, view) },
+		}, {
+			name:  "c follows a",
+			do:    func() { r.Follow(c, "a", true) },
+			wantA: []string{`user-follow-room-change ["b","c"]`},
+		}, {
+			name:  "b stops",
+			do:    func() { r.Follow(b, "a", false) },
+			wantA: []string{`user-follow-room-change ["c"]`},
+		}, {
+			name:  "c leaves",
+			do:    func() { r.Disconnect(c) },
+			wantA: []string{`room-user-change ["a","b"] {"legacy":[]}`, `user-follow-room-change []`},
+			wantB: []string{`room-user-change ["a","b"] {"legacy":[]}`},
+		}, {
+			name:  "b follows a again",
+			do:    func() { r.Follow(b, "a", true) },
+			wantA: []string{`user-follow-room-change ["b"]`},
+		}, {
+			name:  "a leaves",
+			do:    func() { r.Disconnect(a) },
+			wantB: []string{`room-user-change ["b"] {"legacy":[]}`},
+		}, {
+			name: "b stops following a, who is gone",
+			do:   func() { r.Follow(b, "a", false) },
+		}, {
+			name: "b leaves",
+			do:   func() { r.Disconnect(b) },
+		},
+	} {
+		t.Run(step.name, func(t *testing.T) {
+			step.do()
+			a.expect(t, step.wantA...)
+			b.expect(t, step.wantB...)
+			c.expect(t, step.wantC...)
+		})
+	}
 	if len(r.peers) != 0 || len(r.rooms) != 0 {
 		t.Errorf("left over: %v %v", r.peers, r.rooms)
 	}

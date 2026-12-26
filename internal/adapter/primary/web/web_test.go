@@ -36,11 +36,21 @@ func (c client) do(method, url, body string, headers ...string) *httptest.Respon
 	return w
 }
 
-func (c client) expect(status int, w *httptest.ResponseRecorder, body string) {
+// request is a row of the tables below.
+type request struct {
+	name, method, url, body string
+	headers                 []string // names and values
+	status                  int
+	want                    string // part of the answer
+}
+
+func (c client) expect(r request) *httptest.ResponseRecorder {
 	c.t.Helper()
-	if w.Code != status || body != "" && !strings.Contains(w.Body.String(), body) {
-		c.t.Errorf("answer %d %.200q, want %d %q", w.Code, w.Body, status, body)
+	w := c.do(r.method, r.url, r.body, r.headers...)
+	if w.Code != r.status || !strings.Contains(w.Body.String(), r.want) {
+		c.t.Errorf("answer %d %.200q, want %d %q", w.Code, w.Body, r.status, r.want)
 	}
+	return w
 }
 
 func newClient(t *testing.T) (client, *fakeExporter) {
@@ -63,94 +73,133 @@ func newClient(t *testing.T) (client, *fakeExporter) {
 	})}, x
 }
 
-func TestShare(t *testing.T) {
-	c, _ := newClient(t)
-	w := c.do("POST", "/api/v2/post/", "drawing")
-	c.expect(200, w, `{"id":"`)
-	id := strings.Split(w.Body.String(), `"`)[3]
-	c.expect(200, c.do("GET", "/api/v2/"+id, ""), "drawing")
-	c.expect(404, c.do("GET", "/api/v2/none", ""), "NotFoundError")
-	c.expect(404, c.do("GET", "/api/v2/..%2f..%2fetc", ""), "NotFoundError")
-	c.expect(400, c.do("POST", "/api/v2/post/", ""), "BadRequestError")
-	c.expect(413, c.do("POST", "/api/v2/post/", strings.Repeat("x", maxDrawing+1)), "RequestTooLargeError")
+// TestRequests sends each request to a new server.
+func TestRequests(t *testing.T) {
+	const (
+		post   = "/api/v2/post/"
+		scene  = "/api/v1/rooms/a_B-1/scene"
+		file   = "/api/v1/files/rooms/r/f"
+		export = "/api/v1/export/svg"
+	)
+	for _, r := range []request{
+		{name: "share", method: "POST", url: post, body: "drawing", status: 200, want: `{"id":"`},
+		{name: "share nothing", method: "POST", url: post, status: 400, want: "BadRequestError"},
+		{name: "share too much", method: "POST", url: post, body: strings.Repeat("x", maxDrawing+1), status: 413, want: "RequestTooLargeError"},
+		{name: "unknown share", method: "GET", url: "/api/v2/none", status: 404, want: "NotFoundError"},
+		{name: "share outside of the folder", method: "GET", url: "/api/v2/..%2f..%2fetc", status: 404, want: "NotFoundError"},
+
+		{name: "empty room", method: "GET", url: scene, status: 404},
+		{name: "scene without version", method: "PUT", url: scene, body: "1", status: 400, want: "If-Match"},
+		{name: "new scene", method: "PUT", url: scene, body: "1", headers: []string{"If-None-Match", "*"}, status: 204},
+		{name: "scene that is gone", method: "PUT", url: scene, body: "1", headers: []string{"If-Match", `"old"`}, status: 412, want: "ConflictError"},
+
+		{name: "unknown file", method: "GET", url: file, status: 404},
+		{name: "largest file", method: "PUT", url: file, body: strings.Repeat("x", maxFile), status: 204},
+		{name: "too large file", method: "PUT", url: file, body: strings.Repeat("x", maxFile+1), status: 413},
+		{name: "file of something else", method: "PUT", url: "/api/v1/files/others/r/f", body: "x", status: 404},
+		{name: "file with an extension", method: "PUT", url: file + ".txt", body: "x", status: 404},
+
+		{name: "export", method: "POST", url: export, body: "{}", status: 200, want: "<svg/>"},
+		{name: "export, not a boolean", method: "POST", url: export + "?dark=x", body: "{}", status: 400, want: "must be"},
+		{name: "export, not a number", method: "POST", url: export + "?scale=NaN", body: "{}", status: 400, want: "must be"},
+		{name: "export, negative", method: "POST", url: export + "?width=-1", body: "{}", status: 400, want: "must be"},
+		{name: "export, too large", method: "POST", url: export + "?side=1e9", body: "{}", status: 400, want: "must be"},
+
+		{name: "app folder", method: "GET", url: "/assets", status: 404},
+		{name: "app folder with slash", method: "GET", url: "/assets/", status: 404},
+		{name: "unknown page", method: "GET", url: "/none", status: 404},
+		{name: "unknown interface", method: "GET", url: "/api/none", status: 404},
+		{name: "post to the app", method: "POST", url: "/", body: "x", status: 405},
+		{name: "headers of the app", method: "HEAD", url: "/", status: 200},
+		{name: "preflight", method: "OPTIONS", url: scene, headers: []string{"Origin", "http://friend.test", "Access-Control-Request-Method", "PUT"}, status: 204},
+	} {
+		t.Run(r.name, func(t *testing.T) {
+			c, _ := newClient(t)
+			c.expect(r)
+		})
+	}
 }
 
-func TestScene(t *testing.T) {
+func TestShare(t *testing.T) {
 	c, _ := newClient(t)
-	const url = "/api/v1/rooms/a_B-1/scene"
-	c.expect(404, c.do("GET", url, ""), "")
-	c.expect(400, c.do("PUT", url, "1"), "If-Match")
-	c.expect(412, c.do("PUT", url, "1", "If-Match", `"old"`), "")
-	c.expect(204, c.do("PUT", url, "1", "If-None-Match", "*"), "")
-	c.expect(412, c.do("PUT", url, "2", "If-None-Match", "*"), "")
-	w := c.do("GET", url, "")
-	c.expect(200, w, "1")
-	version := w.Header().Get("ETag")
-	c.expect(204, c.do("PUT", url, "2", "If-Match", version), "")
-	c.expect(412, c.do("PUT", url, "3", "If-Match", version), "ConflictError")
-	c.expect(200, c.do("GET", url, ""), "2")
+	w := c.expect(request{method: "POST", url: "/api/v2/post/", body: "drawing", status: 200})
+	id := strings.Split(w.Body.String(), `"`)[3]
+	c.expect(request{method: "GET", url: "/api/v2/" + id, status: 200, want: "drawing"})
+}
+
+func TestReplaceScene(t *testing.T) {
+	const url = "/api/v1/rooms/r/scene"
+	for _, r := range []struct {
+		name, header, value string // the version of the scene, if the value is empty
+		status              int
+		want                string // in the room afterwards
+	}{
+		{"same version", "If-Match", "", 204, "new"},
+		{"other version", "If-Match", `"other"`, 412, "old"},
+		{"expected none", "If-None-Match", "*", 412, "old"},
+	} {
+		t.Run(r.name, func(t *testing.T) {
+			c, _ := newClient(t)
+			c.expect(request{method: "PUT", url: url, body: "old", headers: []string{"If-None-Match", "*"}, status: 204})
+			w := c.expect(request{method: "GET", url: url, status: 200, want: "old"})
+			if r.value == "" {
+				r.value = w.Header().Get("ETag")
+			}
+			c.expect(request{method: "PUT", url: url, body: "new", headers: []string{r.header, r.value}, status: r.status})
+			c.expect(request{method: "GET", url: url, status: 200, want: r.want})
+		})
+	}
 }
 
 func TestFiles(t *testing.T) {
-	c, _ := newClient(t)
 	for _, url := range []string{"/api/v1/files/rooms/r/f", "/api/v1/files/shareLinks/s/f"} {
-		c.expect(404, c.do("GET", url, ""), "")
-		c.expect(204, c.do("PUT", url, url), "")
-		c.expect(200, c.do("GET", url, ""), url)
+		t.Run(url, func(t *testing.T) {
+			c, _ := newClient(t)
+			c.expect(request{method: "PUT", url: url, body: "image", status: 204})
+			c.expect(request{method: "GET", url: url, status: 200, want: "image"})
+		})
 	}
-	c.expect(204, c.do("PUT", "/api/v1/files/rooms/r/f", strings.Repeat("x", maxFile)), "")
-	c.expect(413, c.do("PUT", "/api/v1/files/rooms/r/f", strings.Repeat("x", maxFile+1)), "")
-	c.expect(404, c.do("PUT", "/api/v1/files/others/r/f", "x"), "")
-	c.expect(404, c.do("PUT", "/api/v1/files/rooms/r/f.txt", "x"), "")
 }
 
-func TestExport(t *testing.T) {
+func TestExportOptions(t *testing.T) {
 	c, x := newClient(t)
-	w := c.do("POST", "/api/v1/export/svg?dark=true&scale=2&padding=0&frame=f", "{}")
-	c.expect(200, w, "<svg/>")
+	w := c.expect(request{method: "POST", url: "/api/v1/export/svg?dark=true&scale=2&padding=0&frame=f", body: "{}", status: 200})
 	if !strings.HasPrefix(w.Header().Get("Content-Security-Policy"), "sandbox;") {
 		t.Error("the image can act as a page")
 	}
 	if !x.got.Dark || x.got.Scale != 2 || x.got.Padding == nil || *x.got.Padding != 0 || x.got.Frame != "f" {
 		t.Errorf("request %+v", x.got)
 	}
-	for _, q := range []string{"dark=x", "scale=NaN", "width=-1", "side=1e9"} {
-		c.expect(400, c.do("POST", "/api/v1/export/svg?"+q, "{}"), "must be")
-	}
 }
 
 func TestApp(t *testing.T) {
-	c, _ := newClient(t)
-	for url, want := range map[string]string{
-		"/": "the app", "/index.html": "the app", "/excalidraw-plus-export": "the app", "/assets/a.js": "script", "/fonts/f.woff2": "font",
+	for _, r := range []struct{ url, want, cache string }{
+		{"/", "the app", "no-cache"},
+		{"/index.html", "the app", "no-cache"},
+		{"/excalidraw-plus-export", "the app", "no-cache"},
+		{"/assets/a.js", "script", "no-cache"},
+		{"/fonts/f.woff2", "font", forever},
 	} {
-		w := c.do("GET", url, "")
-		c.expect(200, w, want)
-		cache := "no-cache"
-		if want == "font" {
-			cache = forever
-		}
-		if got := w.Header().Get("Cache-Control"); got != cache {
-			t.Errorf("%s is cached %q, want %q", url, got, cache)
-		}
+		t.Run(r.url, func(t *testing.T) {
+			c, _ := newClient(t)
+			w := c.expect(request{method: "GET", url: r.url, status: 200, want: r.want})
+			if got := w.Header().Get("Cache-Control"); got != r.cache {
+				t.Errorf("cached %q, want %q", got, r.cache)
+			}
+		})
 	}
-	for _, url := range []string{"/assets", "/assets/", "/none", "/api/none"} {
-		c.expect(404, c.do("GET", url, ""), "")
-	}
-}
-
-func TestMethods(t *testing.T) {
-	c, _ := newClient(t)
-	c.expect(405, c.do("POST", "/", "x"), "")
-	c.expect(200, c.do("HEAD", "/", ""), "")
 }
 
 func TestOrigins(t *testing.T) {
-	c, _ := newClient(t)
-	for origin, want := range map[string]string{"http://friend.test": "http://friend.test", "http://other.test": ""} {
-		if got := c.do("GET", "/healthz", "", "Origin", origin).Header().Get("Access-Control-Allow-Origin"); got != want {
-			t.Errorf("%s is told %q", origin, got)
-		}
+	for _, r := range []struct{ name, origin, want string }{
+		{"allowed", "http://friend.test", "http://friend.test"},
+		{"other", "http://other.test", ""},
+	} {
+		t.Run(r.name, func(t *testing.T) {
+			c, _ := newClient(t)
+			if got := c.do("GET", "/healthz", "", "Origin", r.origin).Header().Get("Access-Control-Allow-Origin"); got != r.want {
+				t.Errorf("told %q, want %q", got, r.want)
+			}
+		})
 	}
-	c.expect(204, c.do("OPTIONS", "/api/v1/rooms/r/scene", "", "Origin", "http://friend.test", "Access-Control-Request-Method", "PUT"), "")
 }

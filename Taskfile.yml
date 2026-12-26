@@ -50,7 +50,7 @@ tasks:
       - pnpm start
 
   test:
-    desc: Run the Go tests, parity fixtures included
+    desc: Run the Go tests, parity fixtures included; those of the database need TEST_DATABASE_URL
     cmds:
       - go test ./...
 
@@ -75,6 +75,12 @@ tasks:
       - test -z "$(gofmt -l {{.GO_DIRS}})"
       - go vet ./...
       - golangci-lint run ./...
+
+  generate:
+    desc: Generate the database code from its SQL, after changing that
+    dir: internal/adapter/secondary/postgres
+    cmds:
+      - go run github.com/sqlc-dev/sqlc/cmd/sqlc@v1.32.0 generate
 
   oracle:
     desc: Record the fixtures again from the original TypeScript, in Chromium

@@ -8,6 +8,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"io/fs"
 	"log/slog"
 	"net"
@@ -23,6 +24,8 @@ import (
 	"github.com/vinaycharlie01/excalidraw/internal/adapter/primary/web"
 	"github.com/vinaycharlie01/excalidraw/internal/adapter/secondary/disk"
 	"github.com/vinaycharlie01/excalidraw/internal/adapter/secondary/fonts"
+	"github.com/vinaycharlie01/excalidraw/internal/adapter/secondary/postgres"
+	"github.com/vinaycharlie01/excalidraw/internal/port"
 	"github.com/vinaycharlie01/excalidraw/internal/service"
 	fontfiles "github.com/vinaycharlie01/excalidraw/packages/excalidraw/fonts"
 )
@@ -31,6 +34,10 @@ const (
 	headerTimeout   = 10 * time.Second
 	requestTimeout  = 2 * time.Minute
 	shutdownTimeout = 10 * time.Second
+
+	// databaseVariable is not a flag, because the address has a password and
+	// everyone on the computer can see the flags of a program.
+	databaseVariable = "DATABASE_URL"
 )
 
 func main() {
@@ -42,10 +49,15 @@ func main() {
 
 func run() error {
 	addr := flag.String("addr", "127.0.0.1:3002", "`address` to listen on; :3002 to be reachable from other computers")
-	data := flag.String("data", "data", "`folder` for shared drawings, rooms and images")
+	data := flag.String("data", "data", "`folder` for shared drawings, rooms and images; not used with DATABASE_URL")
 	appFolder := flag.String("app", "", "`folder` of the built web app; without it, only the backend runs")
 	allow := flag.String("allow-origins", "", "comma-separated `origins` of other sites that may use the backend")
 	verbose := flag.Bool("v", false, "log connections")
+	flag.Usage = func() {
+		_, _ = fmt.Fprintf(flag.CommandLine.Output(), "Usage: excalidraw-server [options]\n\n"+
+			"Data is kept in a folder, or in PostgreSQL if %s is set to its\npostgres:// address.\n\n", databaseVariable)
+		flag.PrintDefaults()
+	}
 	flag.Parse()
 
 	level := slog.LevelInfo
@@ -67,7 +79,9 @@ func run() error {
 			origins = append(origins, origin)
 		}
 	}
-	blobs, err := disk.Open(*data)
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	blobs, err := openBlobs(ctx, *data, log)
 	if err != nil {
 		return err
 	}
@@ -77,8 +91,6 @@ func run() error {
 		return err
 	}
 
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
 	srv := &http.Server{
 		Addr: *addr,
 		Handler: web.New(web.Config{
@@ -102,7 +114,7 @@ func run() error {
 
 	failed := make(chan error, 1)
 	go func() { failed <- srv.ListenAndServe() }()
-	log.Info("listening", "address", *addr, "data", *data, "app", *appFolder)
+	log.Info("listening", "address", *addr, "app", *appFolder)
 	select {
 	case err := <-failed:
 		return err
@@ -115,4 +127,19 @@ func run() error {
 		return err
 	}
 	return nil
+}
+
+type blobStore interface {
+	port.Blobs
+	io.Closer
+}
+
+// openBlobs uses the database if there is one, and the folder otherwise.
+func openBlobs(ctx context.Context, folder string, log *slog.Logger) (blobStore, error) {
+	if url := os.Getenv(databaseVariable); url != "" {
+		log.Info("keeping data in PostgreSQL")
+		return postgres.Open(ctx, url)
+	}
+	log.Info("keeping data in files", "folder", folder)
+	return disk.Open(folder)
 }

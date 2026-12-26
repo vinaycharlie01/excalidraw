@@ -1,0 +1,32 @@
+# The web app, its Go backend and a database, on http://localhost:3002:
+#
+#   POSTGRES_PASSWORD=<choose one, of letters and digits> docker compose -f docker-compose.server.yml up --build
+services:
+  server:
+    build:
+      context: .
+      dockerfile: Dockerfile.server
+    ports:
+      - "127.0.0.1:3002:3002"
+    environment:
+      DATABASE_URL: postgres://excalidraw:${POSTGRES_PASSWORD:?choose a password}@db:5432/excalidraw?sslmode=disable
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: excalidraw
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?choose a password}
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "excalidraw", "-h", "127.0.0.1"]
+      interval: 2s
+      retries: 30
+    restart: unless-stopped
+
+volumes:
+  db:
