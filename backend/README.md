@@ -1,4 +1,4 @@
-# Go backend
+# Backend
 
 The editor and the web app stay in TypeScript and React. What runs outside of the browser is Go:
 
@@ -7,13 +7,15 @@ The editor and the web app stay in TypeScript and React. What runs outside of th
 
 ## Run it
 
+From the root of the repository:
+
 ```sh
 task serve        # build everything, then http://localhost:3002
 task dev-server   # or, for development: the backend,
 task dev-app      # and the app with live reload on http://localhost:3001
 ```
 
-Or in a container, with `Dockerfile.server`. `bin/excalidraw-server -h` lists the options. Browsers only encrypt on `https://` and `localhost`, so put a proxy with a certificate in front of the server to use it from other computers.
+Or in a container, with `docker-compose.yml` in the root. `bin/excalidraw-server -h` lists the options. Browsers only encrypt on `https://` and `localhost`, so put a proxy with a certificate in front of the server to use it from other computers.
 
 The web app uses the server when it is built with `VITE_APP_STORAGE_URL`, as `task build-app` does. Without it, rooms and images go to Firebase as before.
 
@@ -47,7 +49,7 @@ All members of a room must be on the same server.
 DATABASE_URL='postgres://user:password@host/database' task serve
 ```
 
-`docker-compose.server.yml` starts the server with a database. The server makes and updates its tables when it starts. Data isn't moved from files to the database.
+`docker-compose.yml` in the root starts the server with a database. The server makes and updates its tables when it starts. Data isn't moved from files to the database.
 
 The SQL is in `internal/adapter/secondary/postgres`. Tables are in `migrations`, which [goose](https://github.com/pressly/goose) applies, and queries in `queries`, from which [sqlc](https://sqlc.dev) generates the package `db`. To change a table, add a migration and run `task generate`.
 
@@ -77,7 +79,7 @@ bin/excalidraw export -dark -scale 2 - < drawing.excalidraw > drawing.svg
 
 `task oracle` runs the original TypeScript in Chromium and records its results in `internal/domain/*/testdata/parity.json`. `task test` replays them and compares every number to the last bit. For `export`, 300 random drawings are exported with random settings, and the SVG files must be the same character for character.
 
-Text is measured with the fonts of `packages/excalidraw/fonts`. The oracle records widths in `internal/adapter/secondary/fonts/testdata/widths.json`; the port agrees to one part in a million.
+Text is measured with the fonts in `internal/adapter/secondary/fonts/files`. They are copies of those in `../frontend/packages/excalidraw/fonts`, made by `task fonts`; a test compares them. The oracle records widths in `internal/adapter/secondary/fonts/testdata/widths.json`; the port agrees to one part in a million.
 
 - **Chromium is the reference, not Node.** Node 22 and Chromium return different last bits for `sin`, `cos`, `tan`, `atan2`, `asin` and `**`, and drawings are made in browsers.
 - **Chromium's trigonometry returns the nearest float64**, so `jsnum` computes the correctly rounded result instead of copying an algorithm.
@@ -101,4 +103,4 @@ Not in the SVG export yet: web pages in `iframe`s, and the drawing itself as met
 
 ## What is ported
 
-Only what the backend needs: `packages/math`, `fractional-indexing`, `laser-pointer`, the shapes of `sloppy`, and the parts of `common`, `element` and `excalidraw` that read a file and draw it. The rest runs in the browser and stays in TypeScript.
+Only what the backend needs from `../frontend`: `packages/math`, `fractional-indexing`, `laser-pointer`, the shapes of `sloppy`, and the parts of `common`, `element` and `excalidraw` that read a file and draw it. The rest runs in the browser and stays in TypeScript.

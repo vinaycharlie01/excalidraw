@@ -52,7 +52,7 @@ The Excalidraw editor (npm package) supports:
 
 ## Excalidraw.com
 
-The app hosted at [excalidraw.com](https://excalidraw.com) is a minimal showcase of what you can build with Excalidraw. Its [source code](https://github.com/excalidraw/excalidraw/tree/master/excalidraw-app) is part of this repository as well, and the app features:
+The app hosted at [excalidraw.com](https://excalidraw.com) is a minimal showcase of what you can build with Excalidraw. Its [source code](frontend/excalidraw-app) is part of this repository as well, and the app features:
 
 - 📡 **PWA support**: works offline.
 - 🤼 **Real-time collaboration**: draw together in the same scene.
@@ -62,6 +62,26 @@ The app hosted at [excalidraw.com](https://excalidraw.com) is a minimal showcase
 - ✨ **Generative AI**: text to diagram and wireframe to code.
 
 We'll be adding these features as drop-in plugins for the npm package in the future.
+
+## This repository
+
+| Folder | Holds |
+| --- | --- |
+| [`frontend`](frontend/README.md) | The web app and the editor, in TypeScript and React |
+| [`backend`](backend/README.md) | The server for share links, rooms, images and live collaboration, and the SVG export, in Go |
+
+With [Docker](https://docs.docker.com/get-docker/), this starts everything on http://localhost:3002:
+
+```bash
+POSTGRES_PASSWORD=<choose one, of letters and digits> docker compose up --build
+```
+
+Without it, install [Go](https://go.dev/doc/install), [pnpm](https://pnpm.io/installation) and [Task](https://taskfile.dev/installation/), then:
+
+```bash
+task install   # once
+task serve     # or "task" for all commands
+```
 
 ## Quick start
 
