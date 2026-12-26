@@ -83,7 +83,7 @@ On Windows, use WSL or Git Bash.
 
 ### With Docker
 
-The easiest way, and it only needs [Docker](https://docs.docker.com/get-docker/). It starts the app, the Go server and PostgreSQL:
+The easiest way. It needs [Docker](https://docs.docker.com/get-docker/) with its Compose and Buildx plugins. Docker Desktop has both; with Docker from Homebrew or a Linux package, check that `docker compose version` and `docker buildx version` work. This starts the app, the Go server and PostgreSQL:
 
 ```bash
 POSTGRES_PASSWORD=<choose one, of letters and digits> docker compose up --build
