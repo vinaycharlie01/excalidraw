@@ -3,6 +3,7 @@ import clsx from "clsx";
 import { useApp } from "../App.context";
 import { Button } from "../Button";
 import Spinner from "../Spinner";
+import { isModuleLoadError } from "../../data/loadModule";
 import { t } from "../../i18n";
 import { alertTriangleIcon } from "../icons";
 
@@ -10,7 +11,6 @@ import {
   formatMermaidParseErrorMessage,
   getMermaidSyntaxErrorGuidance,
   isMermaidCaretLine,
-  isModuleLoadError,
 } from "./utils/mermaidError";
 
 import type { MermaidToExcalidrawLibProps } from "./types";

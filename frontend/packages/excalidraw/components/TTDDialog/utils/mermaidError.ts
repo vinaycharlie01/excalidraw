@@ -5,13 +5,6 @@ const MERMAID_CARET_LINE = /^\s*-+\^\s*$/;
 // Mermaid: "No diagram type detected matching given configuration for text:
 // ...", Pele: "No diagram type detected for the given text."
 const MERMAID_UNKNOWN_DIAGRAM_ERROR = /No diagram type detected/i;
-// Chrome, Firefox and Safari messages respectively
-const MODULE_LOAD_ERROR =
-  /Failed to fetch dynamically imported module|error loading dynamically imported module|Importing a module script failed/i;
-
-/** a lazy-loaded chunk (e.g. one of Pele's diagram chunks) failed to load */
-export const isModuleLoadError = (error: unknown) =>
-  error instanceof Error && MODULE_LOAD_ERROR.test(error.message);
 
 export const isMermaidParseSyntaxError = (message: string) =>
   MERMAID_SYNTAX_ERROR_LINE.test(message);

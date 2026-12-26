@@ -30,6 +30,12 @@ A new service goes: interface in `ports/index.ts` → adapter in `adapters/secon
 
 The drawing, its images, the library, chats and settings go to the backend through the port `workspace`, and `application/Autosave.ts` decides when. ESLint rejects `localStorage`, `sessionStorage` and `indexedDB`. The browser only holds a cookie with the id of its workspace, which scripts can't read.
 
+### Light to load
+
+- Dialogs are only downloaded when they're first opened. Wrap a new one in `lazyDialog()`.
+- So is the font for Chinese, Japanese and Korean. Its list of files loads after the start.
+- `scripts/brotli-vite-plugin.mjs` compresses the build with Brotli, and the backend sends those files. Browsers only accept Brotli over HTTPS or from `localhost`, and get gzip elsewhere.
+
 ## The editor
 
 `packages` keeps the layers it has upstream, each importing only those before it: `math` and `common`, `element`, `excalidraw`. It has no server or database to put behind a port, and keeping its shape lets upstream's changes be merged. It asks for small preferences with `getEditorStorage()`, which the app connects to the workspace; without that they last until the page closes.

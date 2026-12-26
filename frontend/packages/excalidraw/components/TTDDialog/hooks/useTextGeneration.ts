@@ -16,7 +16,7 @@ import {
   removeLastAssistantMessage,
   updateAssistantContent,
 } from "../utils/chat";
-import { isModuleLoadError } from "../utils/mermaidError";
+import { isModuleLoadError } from "../../../data/loadModule";
 
 import type {
   LLMMessage,

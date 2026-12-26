@@ -12,7 +12,7 @@ import { exportScene } from "../../scene/export";
 
 import { EditorStorage } from "../../data/EditorStorage";
 
-import { isModuleLoadError } from "./utils/mermaidError";
+import { isModuleLoadError } from "../../data/loadModule";
 
 import type { MermaidToExcalidrawLibProps } from "./types";
 

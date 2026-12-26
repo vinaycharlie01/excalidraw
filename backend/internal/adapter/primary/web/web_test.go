@@ -73,9 +73,11 @@ func newClientWithAI(t *testing.T, ai port.AI) (client, *fakeExporter, port.Libr
 	h, err := New(Config{
 		Storage: service.NewStorage(blobs), Workspaces: service.NewWorkspaces(blobs), Exporter: x, Libraries: libraries, AI: ai, Relay: http.NotFoundHandler(),
 		App: fstest.MapFS{
-			"index.html":    {Data: []byte("the app")},
-			"assets/a.js":   {Data: []byte("script")},
-			"fonts/f.woff2": {Data: []byte("font")},
+			"index.html":     {Data: []byte("the app")},
+			"assets/a.js":    {Data: []byte("script")},
+			"assets/b.js":    {Data: []byte("script")},
+			"assets/b.js.br": {Data: []byte("small script")},
+			"fonts/f.woff2":  {Data: []byte("font")},
 		},
 		Origins: []string{"http://friend.test"},
 		Log:     slog.New(slog.DiscardHandler),

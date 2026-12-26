@@ -112,6 +112,9 @@ type ResolvabilityOptions = {
   ignoreFailures?: boolean;
 };
 
+/** whether the hand-drawn fonts may lack it, so that a fallback font draws it */
+const isBeyondLatin = (character: string) => character > "\u024f";
+
 export class Fonts {
   public static readonly FONT_PROVIDER_SEPARATOR = FONT_PROVIDER_SEPARATOR;
 
@@ -809,6 +812,7 @@ export class Fonts {
       const characters = Fonts.getCharacters(charsPerFamily, familyWithCJK);
 
       if (containsCJK(characters)) {
+        await fonts.registry.loadCJKFallback();
         const family = FONT_FAMILY_FALLBACKS[CJK_HAND_DRAWN_FALLBACK_FONT];
 
         // adding the same characters to the CJK handrawn family
@@ -831,10 +835,32 @@ export class Fonts {
     return Array.from(new Set(fontFaces));
   }
 
+  private installCJKFallback() {
+    const fallback = this.registry.registered.get(
+      FONT_FAMILY_FALLBACKS[CJK_HAND_DRAWN_FALLBACK_FONT],
+    );
+    if (fallback) {
+      this.registry.installFontFaces(fallback.fontFaces, this.fontFaceSet);
+    }
+  }
+
   private async loadFontFaces(
     fontFamilies: FontFamily[],
     charsPerFamily: Record<FontFamily, Set<string>>,
   ) {
+    if (this.fontFaceSet) {
+      const cjkFallback = this.registry.loadCJKFallback();
+      const mayNeedIt = Object.values(charsPerFamily).some((characters) =>
+        Array.from(characters).some(isBeyondLatin),
+      );
+      if (mayNeedIt) {
+        await cjkFallback;
+      } else {
+        // for text typed later on
+        cjkFallback.then(() => this.installCJKFallback());
+      }
+    }
+
     // add the registered font faces into `document.fonts` (if not added
     // already) - built-ins wholesale, custom families only when asked for,
     // so that loading a scene doesn't install every custom font on the page

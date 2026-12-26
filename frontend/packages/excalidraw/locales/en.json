@@ -298,6 +298,7 @@
     "savingFailed": "Your latest changes aren't saved yet. Trying again…"
   },
   "errors": {
+    "dialogNotLoaded": "Couldn't open this window. Check your connection, then reload the page.",
     "unsupportedFileType": "Unsupported file type.",
     "imageInsertError": "Couldn't insert image. Try again later...",
     "fileTooBig": "File is too big. Maximum allowed size is {{maxSize}}.",

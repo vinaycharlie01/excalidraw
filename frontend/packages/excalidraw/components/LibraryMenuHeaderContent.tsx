@@ -15,7 +15,7 @@ import { useApp, useExcalidrawSetAppState } from "./App.context";
 import ConfirmDialog from "./ConfirmDialog";
 import { Dialog } from "./Dialog";
 import { isLibraryMenuOpenAtom } from "./libraryMenuAtoms";
-import PublishLibrary from "./PublishLibrary";
+import { lazyDialog } from "./lazyDialog";
 import { IconButton } from "./IconButton";
 import Trans from "./Trans";
 import DropdownMenu from "./dropdownMenu/DropdownMenu";
@@ -29,6 +29,11 @@ import {
 
 import type Library from "../data/library";
 import type { LibraryItem, LibraryItems, UIAppState } from "../types";
+
+const PublishLibrary = lazyDialog(
+  () => import("./PublishLibrary").then((module) => module.default),
+  (props) => props.onClose(),
+);
 
 const getSelectedItems = (
   libraryItems: LibraryItems,

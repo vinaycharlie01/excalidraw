@@ -19,6 +19,9 @@ import type { AllPossibleKeys } from "@excalidraw/common/utility-types";
 
 import type { History } from "@excalidraw/history";
 
+import "../components/LayerUI";
+import { preloadDialogs } from "../components/lazyDialog";
+
 import "./matchers";
 
 import { Pointer, UI } from "./helpers/ui";
@@ -44,6 +47,9 @@ export const customQueries = {
   ...queries,
   ...toolQueries,
 };
+
+// dialogs open right away in tests, and take no ids from them by loading late
+await preloadDialogs();
 
 type TestRenderFn = (
   ui: React.ReactElement,

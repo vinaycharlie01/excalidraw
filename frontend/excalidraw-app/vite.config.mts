@@ -6,6 +6,7 @@ import { ViteEjsPlugin } from "vite-plugin-ejs";
 import checker from "vite-plugin-checker";
 import { createHtmlPlugin } from "vite-plugin-html";
 import { woff2BrowserPlugin } from "../scripts/woff2/woff2-vite-plugins";
+import { brotliPlugin } from "../scripts/brotli-vite-plugin.mjs";
 
 export default defineConfig(({ mode }) => {
   // To load .env variables
@@ -97,6 +98,7 @@ export default defineConfig(({ mode }) => {
       createHtmlPlugin({
         minify: true,
       }),
+      brotliPlugin(),
     ],
     publicDir: "../public",
   };

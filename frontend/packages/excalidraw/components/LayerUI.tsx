@@ -46,7 +46,6 @@ import {
 } from "./Actions";
 import { LoadingMessage } from "./LoadingMessage";
 import { MobileMenu } from "./MobileMenu";
-import { PasteChartDialog } from "./PasteChartDialog";
 import { Section } from "./Section";
 import Stack from "./Stack";
 import { UserList, getUserListMinWidth } from "./UserList";
@@ -65,17 +64,14 @@ import { sidebarRightIcon } from "./icons";
 import { DefaultSidebar } from "./DefaultSidebar";
 import { TTDDialog } from "./TTDDialog/TTDDialog";
 import { Stats } from "./Stats";
-import ElementLinkDialog from "./ElementLinkDialog";
 import { ErrorDialog } from "./ErrorDialog";
 import { EyeDropper, activeEyeDropperAtom } from "./EyeDropper";
 import { HelpButton } from "./HelpButton";
 import { FloatingStatusStack } from "./regions/FloatingStatusStack";
 import { RegionCluster } from "./regions/RegionItems";
-import { HelpDialog } from "./HelpDialog";
-import { ImageExportDialog } from "./ImageExportDialog";
 import { PngExportProvider } from "./PngExportButton";
 import { Island } from "./Island";
-import { JSONExportDialog } from "./JSONExportDialog";
+import { lazyDialog } from "./lazyDialog";
 import { LaserPointerButton } from "./LaserPointerButton";
 import { Toast } from "./Toast";
 import { Toolbar } from "./Toolbar";
@@ -99,6 +95,22 @@ import type {
   AppClassProperties,
 } from "../types";
 import type { RegionItemSpec } from "./regions/RegionRegistry";
+
+const PasteChartDialog = lazyDialog(() =>
+  import("./PasteChartDialog").then((module) => module.PasteChartDialog),
+);
+const ElementLinkDialog = lazyDialog(() =>
+  import("./ElementLinkDialog").then((module) => module.default),
+);
+const HelpDialog = lazyDialog(() =>
+  import("./HelpDialog").then((module) => module.HelpDialog),
+);
+const ImageExportDialog = lazyDialog(() =>
+  import("./ImageExportDialog").then((module) => module.ImageExportDialog),
+);
+const JSONExportDialog = lazyDialog(() =>
+  import("./JSONExportDialog").then((module) => module.JSONExportDialog),
+);
 
 interface LayerUIProps {
   actionManager: ActionManager;
@@ -228,7 +240,10 @@ const LayerUI = ({
   const [eyeDropperState, setEyeDropperState] = useAtom(activeEyeDropperAtom);
 
   const renderJSONExportDialog = () => {
-    if (!UIOptions.canvasActions.export) {
+    if (
+      !UIOptions.canvasActions.export ||
+      appState.openDialog?.name !== "jsonExport"
+    ) {
       return null;
     }
 

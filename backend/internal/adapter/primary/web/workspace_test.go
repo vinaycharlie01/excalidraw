@@ -87,7 +87,11 @@ func TestCompression(t *testing.T) {
 		{"/", "gzip, br", "gzip"},
 		{"/assets/a.js", "gzip", "gzip"},
 		{"/assets/a.js", "", ""},
-		{"/fonts/f.woff2", "gzip", ""},
+		{"/assets/b.js", "gzip, deflate, br", "br"},
+		{"/assets/b.js", "br;q=0.5", "br"},
+		{"/assets/b.js", "gzip, br;q=0", "gzip"},
+		{"/assets/b.js", "", ""},
+		{"/fonts/f.woff2", "gzip, br", ""},
 	} {
 		t.Run(r.url+" "+r.accept, func(t *testing.T) {
 			w := client{t, c.h}.expect(request{method: "GET", url: r.url, headers: []string{"Accept-Encoding", r.accept}, status: 200})

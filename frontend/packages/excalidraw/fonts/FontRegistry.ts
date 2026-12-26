@@ -26,7 +26,6 @@ import { LiberationFontFaces } from "./Liberation";
 import { LilitaFontFaces } from "./Lilita";
 import { NunitoFontFaces } from "./Nunito";
 import { VirgilFontFaces } from "./Virgil";
-import { XiaolaiFontFaces } from "./Xiaolai";
 
 import type { ExcalidrawFontFaceDescriptor } from "./Fonts";
 
@@ -235,6 +234,31 @@ export class FontRegistry {
     }
   }
 
+  private cjkFallback: Promise<void> | undefined;
+
+  /**
+   * Registers the hand-drawn fallback for Chinese, Japanese and Korean. The
+   * list of its 209 files is long, so it isn't part of the start of the app.
+   */
+  public loadCJKFallback(): Promise<void> {
+    this.cjkFallback ??= import("./Xiaolai").then(
+      ({ XiaolaiFontFaces }) => {
+        const family = FONT_FAMILY_FALLBACKS[CJK_HAND_DRAWN_FALLBACK_FONT];
+        this.add(
+          family,
+          CJK_HAND_DRAWN_FALLBACK_FONT,
+          getFontMetadata(family),
+          XiaolaiFontFaces,
+        );
+      },
+      (error) => {
+        this.cjkFallback = undefined; // try again next time
+        console.error("Failed to load the fallback font", error);
+      },
+    );
+    return this.cjkFallback;
+  }
+
   private initBuiltIns() {
     const registered = new Map<FontFamily, RegisteredFont>();
 
@@ -266,8 +290,7 @@ export class FontRegistry {
     init("Nunito", ...NunitoFontFaces);
     init("Virgil", ...VirgilFontFaces);
 
-    // fallback font faces
-    init(CJK_HAND_DRAWN_FALLBACK_FONT, ...XiaolaiFontFaces);
+    // fallback font faces (see also `loadCJKFallback`)
     init(WINDOWS_EMOJI_FALLBACK_FONT, ...EmojiFontFaces);
 
     this.initializedBuiltIns = true;

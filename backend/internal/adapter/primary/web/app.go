@@ -47,14 +47,23 @@ func app(files fs.FS) http.Handler {
 			http.ServeFileFS(w, r, files, name) //nolint:gosec // cleaned above, and fs.FS refuses to leave its root
 			return
 		}
+		h.Set("Content-Type", kind)
+		h.Set("Vary", "Accept-Encoding")
+		accepted := r.Header.Get("Accept-Encoding")
+		if accepts(accepted, "br") {
+			// made by the build, for it takes too long to do here
+			if small, err := fs.ReadFile(files, name+".br"); err == nil {
+				h.Set("Content-Encoding", "br")
+				http.ServeContent(w, r, "", info.ModTime(), bytes.NewReader(small))
+				return
+			}
+		}
 		data, err := fs.ReadFile(files, name)
 		if err != nil {
 			http.NotFound(w, r)
 			return
 		}
-		h.Set("Content-Type", kind)
-		h.Set("Vary", "Accept-Encoding")
-		if strings.Contains(r.Header.Get("Accept-Encoding"), "gzip") {
+		if accepts(accepted, "gzip") {
 			small, ok := zipped.Load(name)
 			if !ok {
 				small, _ = zipped.LoadOrStore(name, zip(data))
@@ -64,6 +73,18 @@ func app(files fs.FS) http.Handler {
 		}
 		http.ServeContent(w, r, "", info.ModTime(), bytes.NewReader(data))
 	})
+}
+
+// accepts tells whether the browser takes the encoding. "br;q=0" refuses it.
+func accepts(header, encoding string) bool {
+	for part := range strings.SplitSeq(header, ",") {
+		name, quality, _ := strings.Cut(part, ";")
+		if strings.TrimSpace(name) == encoding {
+			refused := strings.TrimRight(strings.TrimSpace(quality), "0") // q=0, q=0.0
+			return refused != "q=" && refused != "q=0."
+		}
+	}
+	return false
 }
 
 func zip(data []byte) []byte {
