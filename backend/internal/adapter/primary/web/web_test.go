@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 	"testing/fstest"
+	"time"
 
 	"github.com/vinaycharlie01/excalidraw/backend/internal/adapter/secondary/disk"
 	"github.com/vinaycharlie01/excalidraw/backend/internal/port"
@@ -55,14 +56,22 @@ func (c client) expect(r request) *httptest.ResponseRecorder {
 
 func newClient(t *testing.T) (client, *fakeExporter) {
 	t.Helper()
+	c, x, _ := newClientWithAI(t, nil)
+	return c, x
+}
+
+// newClientWithAI also returns the libraries of the server.
+func newClientWithAI(t *testing.T, ai port.AI) (client, *fakeExporter, port.Libraries) {
+	t.Helper()
 	blobs, err := disk.Open(t.TempDir())
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = blobs.Close() })
 	x := &fakeExporter{}
-	return client{t, New(Config{
-		Storage: service.NewStorage(blobs), Exporter: x, Relay: http.NotFoundHandler(),
+	libraries := service.NewLibraries(blobs, time.Now)
+	h, err := New(Config{
+		Storage: service.NewStorage(blobs), Exporter: x, Libraries: libraries, AI: ai, Relay: http.NotFoundHandler(),
 		App: fstest.MapFS{
 			"index.html":    {Data: []byte("the app")},
 			"assets/a.js":   {Data: []byte("script")},
@@ -70,7 +79,11 @@ func newClient(t *testing.T) (client, *fakeExporter) {
 		},
 		Origins: []string{"http://friend.test"},
 		Log:     slog.New(slog.DiscardHandler),
-	})}, x
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return client{t, h}, x, libraries
 }
 
 // TestRequests sends each request to a new server.

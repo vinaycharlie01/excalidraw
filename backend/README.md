@@ -2,7 +2,7 @@
 
 The editor and the web app stay in TypeScript and React. What runs outside of the browser is Go:
 
-- `excalidraw-server` serves the web app, and is the backend for its share links, rooms, images and live collaboration. It takes the place of Firebase, `json.excalidraw.com`, `excalidraw-room` and nginx.
+- `excalidraw-server` serves the web app, and is its only backend: for share links, rooms, images, live collaboration, shape libraries and AI. It takes the place of Firebase, `json.excalidraw.com`, `excalidraw-room`, `libraries.excalidraw.com`, `oss-ai.excalidraw.com` and nginx.
 - `excalidraw` turns drawings into SVG images on the command line, and the server does so over HTTP.
 
 ## Run it
@@ -17,33 +17,40 @@ task dev-app      # and the app with live reload on http://localhost:3001
 
 Or in a container, with `docker-compose.yml` in the root. `bin/excalidraw-server -h` lists the options. Browsers only encrypt on `https://` and `localhost`, so put a proxy with a certificate in front of the server to use it from other computers.
 
-The web app uses the server when it is built with `VITE_APP_STORAGE_URL`, as `task build-app` does. Without it, rooms and images go to Firebase as before.
+The web app expects the server on its own address, and in development on port 3002. The addresses are in `../frontend/.env.*`.
 
 ## HTTP interface
 
-Everything except the export is encrypted in the browser. The key is only in the link, after `#`, which browsers don't send.
+Drawings and images are encrypted in the browser, except for the export, libraries and what is sent to the AI. The key is only in the link, after `#`, which browsers don't send.
 
-| Request | Does |
-| --- | --- |
-| `POST /api/v2/post/` | Stores a shared drawing; answers `{"id": …}` |
-| `GET /api/v2/{id}` | Returns it |
-| `GET /api/v1/rooms/{room}/scene` | Returns the drawing of a room, with its version as `ETag` |
-| `PUT /api/v1/rooms/{room}/scene` | Replaces it. Needs `If-Match` with the version, or `If-None-Match: *` for a new room; answers 412 if someone else was faster |
-| `GET`, `PUT /api/v1/files/{rooms,shareLinks}/{owner}/{id}` | An image of a room or a shared drawing |
-| `POST /api/v1/export/svg` | Turns the `.excalidraw` file in the body into an image. Options: `dark`, `transparent`, `background`, `frame`, `noFonts`, `padding`, `scale`, `width`, `height`, `side`, `maxSide` |
-| `/socket.io/` | Live collaboration, over WebSocket |
-| `GET /healthz` | Answers `ok` |
+| Request                                                    | Does                                                                                                                                                                               |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/v2/post/`                                       | Stores a shared drawing; answers `{"id": …}`                                                                                                                                       |
+| `GET /api/v2/{id}`                                         | Returns it                                                                                                                                                                         |
+| `GET /api/v1/rooms/{room}/scene`                           | Returns the drawing of a room, with its version as `ETag`                                                                                                                          |
+| `PUT /api/v1/rooms/{room}/scene`                           | Replaces it. Needs `If-Match` with the version, or `If-None-Match: *` for a new room; answers 412 if someone else was faster                                                       |
+| `GET`, `PUT /api/v1/files/{rooms,shareLinks}/{owner}/{id}` | An image of a room or a shared drawing                                                                                                                                             |
+| `POST /api/v1/export/svg`                                  | Turns the `.excalidraw` file in the body into an image. Options: `dark`, `transparent`, `background`, `frame`, `noFonts`, `padding`, `scale`, `width`, `height`, `side`, `maxSide` |
+| `GET /libraries`, `/libraries/{id}`                        | Pages with the approved libraries, or with one of them                                                                                                                             |
+| `GET /libraries/{id}/{file,preview}`                       | Its shapes, and a picture of them                                                                                                                                                  |
+| `POST /api/v1/libraries/submit`                            | Submits a library, as a form; answers `{"url": …}` with its page                                                                                                                   |
+| `POST /api/v1/ai/text-to-diagram/chat-streaming`           | Continues a conversation, `{"messages": [{"role", "content"}]}`, with Mermaid code                                                                                                 |
+| `POST /api/v1/ai/diagram-to-code/generate-streaming`       | Turns a wireframe, `{"image", "texts", "theme"}`, into an HTML page                                                                                                                |
+| `/socket.io/`                                              | Live collaboration, over WebSocket                                                                                                                                                 |
+| `GET /healthz`                                             | Answers `ok`                                                                                                                                                                       |
 
-As with Firebase, whoever knows the id of a room can write to it. There are no accounts and no limit on how much is stored, so don't open the server to the internet without a proxy that limits requests.
+The AI answers with server-sent events while it writes.
+
+Whoever knows the id of a room can write to it. There are no accounts and no limit on how much is stored, so don't open the server to the internet without a proxy that limits requests.
 
 All members of a room must be on the same server.
 
 ## Storage
 
-|  | Where | For |
-| --- | --- | --- |
-| Default | Files under `-data`, for one server only | Trying it out, a small server |
-| `DATABASE_URL` is set | PostgreSQL | Everything else; several servers can share it |
+|                       | Where                                    | For                                           |
+| --------------------- | ---------------------------------------- | --------------------------------------------- |
+| Default               | Files under `-data`, for one server only | Trying it out, a small server                 |
+| `DATABASE_URL` is set | PostgreSQL                               | Everything else; several servers can share it |
 
 ```sh
 DATABASE_URL='postgres://user:password@host/database' task serve
@@ -53,20 +60,43 @@ DATABASE_URL='postgres://user:password@host/database' task serve
 
 The SQL is in `internal/adapter/secondary/postgres`. Tables are in `migrations`, which [goose](https://github.com/pressly/goose) applies, and queries in `queries`, from which [sqlc](https://sqlc.dev) generates the package `db`. To change a table, add a migration and run `task generate`.
 
-Not replaced, and used by the web app as before: the library site, Excalidraw+, the AI features, and the CDN and analytics addresses in `index.html`.
+## Shape libraries
+
+A library that is published in the app waits for approval. The server logs its id, and its page is only found by those who have the link. With the same `DATABASE_URL` or `-data` as the server, which can keep running:
+
+```sh
+bin/excalidraw-server -approve-library <id>   # show it to everyone
+bin/excalidraw-server -remove-library <id>
+```
+
+The collection starts empty. Links from `libraries.excalidraw.com` still work.
+
+## AI features
+
+"Text to diagram" and "Wireframe to code" use Claude, and are off until the server gets the key of an Anthropic account:
+
+```sh
+ANTHROPIC_API_KEY=… task serve
+```
+
+The account pays for what everyone on the server asks. An address can make 100 requests a day; `-ai-limit` changes that. The count is kept in memory, by each server. Behind a proxy all users share the address of the proxy, so raise the limit and let the proxy count.
+
+## Not replaced
+
+Excalidraw+ is a separate product, and the app only links to it. "Export to Excalidraw+" is gone, since it needs Excalidraw's own Firebase. The CDN and analytics addresses in `index.html` are as before.
 
 ## Architecture
 
 Hexagonal; dependencies point inwards only.
 
-| Package | Holds | May import |
-| --- | --- | --- |
-| `internal/domain/*` | Geometry, sketching, elements. Pure: no I/O, no context | domain |
-| `internal/port` | Incoming and outgoing interfaces | domain |
-| `internal/service` | Use cases | domain, port |
-| `internal/adapter/primary/*` | Ways in: command line (`cli`), HTTP (`web`), collaboration (`socketio`) | port, domain |
-| `internal/adapter/secondary/*` | Ways out: fonts (`fonts`), files (`disk`), database (`postgres`) | port, domain |
-| `cmd/*` | Composition roots | everything |
+| Package                        | Holds                                                                           | May import   |
+| ------------------------------ | ------------------------------------------------------------------------------- | ------------ |
+| `internal/domain/*`            | Geometry, sketching, elements. Pure: no I/O, no context                         | domain       |
+| `internal/port`                | Incoming and outgoing interfaces                                                | domain       |
+| `internal/service`             | Use cases                                                                       | domain, port |
+| `internal/adapter/primary/*`   | Ways in: command line (`cli`), HTTP (`web`), collaboration (`socketio`)         | port, domain |
+| `internal/adapter/secondary/*` | Ways out: fonts (`fonts`), files (`disk`), database (`postgres`), AI (`claude`) | port, domain |
+| `cmd/*`                        | Composition roots                                                               | everything   |
 
 ## Export from the command line
 

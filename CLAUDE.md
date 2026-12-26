@@ -2,11 +2,11 @@
 
 Excalidraw with a Go backend. Both halves are hexagonal: dependencies point inwards, and adapters are only wired in the composition roots.
 
-| Folder | Holds | Read first |
-| --- | --- | --- |
-| `backend/` | Go module: `internal/{domain,port,service,adapter}`, wired in `cmd/*` | `backend/README.md` |
-| `frontend/excalidraw-app/` | The web app: `domain`, `ports`, `application`, `adapters`, wired in `composition.ts` | `frontend/README.md` |
-| `frontend/packages/` | The editor library, layered as upstream: `common`, `math`, `element`, `history`, `utils`, `excalidraw` | `frontend/AGENTS.md` |
+| Folder                     | Holds                                                                                                  | Read first           |
+| -------------------------- | ------------------------------------------------------------------------------------------------------ | -------------------- |
+| `backend/`                 | Go module: `internal/{domain,port,service,adapter}`, wired in `cmd/*`                                  | `backend/README.md`  |
+| `frontend/excalidraw-app/` | The web app: `domain`, `ports`, `application`, `adapters`, wired in `composition.ts`                   | `frontend/README.md` |
+| `frontend/packages/`       | The editor library, layered as upstream: `common`, `math`, `element`, `history`, `utils`, `excalidraw` | `frontend/AGENTS.md` |
 
 ## Commands
 

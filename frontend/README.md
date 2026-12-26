@@ -20,7 +20,7 @@ Dependencies point inwards only. ESLint rejects the others.
 | `ports` | What the app needs from outside, as interfaces | domain |
 | `application` | Use cases: collaboration, share links, saving, encryption | domain, ports |
 | `adapters/primary/ui` | The way in: React components | domain, ports, application |
-| `adapters/secondary` | Ways out: the backend, Firebase, socket.io, the browser's storage, AI, Sentry | domain, ports |
+| `adapters/secondary` | Ways out: the backend (`server.ts`, `socketio.ts`, `ai.ts`), the browser's storage, AI, Sentry | domain, ports |
 | `composition.ts` | Picks the adapters, from `.env.*` | everything |
 
 `Collab` in `application` is a React component, since the editor's hooks and state need one, though it shows no more than an error.

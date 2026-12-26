@@ -26,18 +26,20 @@ const (
 
 // Config is what the server is made of.
 type Config struct {
-	Storage  port.Storage
-	Exporter port.Exporter
-	Relay    http.Handler // for /socket.io/
-	App      fs.FS        // the built React app; nil for none
-	Origins  []string     // other origins whose pages may use the server
-	Log      *slog.Logger
+	Storage   port.Storage
+	Exporter  port.Exporter
+	Libraries port.Libraries
+	AI        port.AI      // nil if it isn't set up
+	Relay     http.Handler // for /socket.io/
+	App       fs.FS        // the built React app; nil for none
+	Origins   []string     // other origins whose pages may use the server
+	Log       *slog.Logger
 }
 
 type server struct{ Config }
 
-// New returns the handler for everything.
-func New(c Config) http.Handler {
+// New returns the handler for everything. The origins must be valid.
+func New(c Config) (http.Handler, error) {
 	s := &server{c}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { _, _ = io.WriteString(w, "ok\n") })
@@ -50,11 +52,30 @@ func New(c Config) http.Handler {
 	mux.HandleFunc("GET /api/v1/files/{owner}/{ownerID}/{id}", s.file)
 	mux.HandleFunc("PUT /api/v1/files/{owner}/{ownerID}/{id}", s.saveFile)
 	mux.HandleFunc("POST /api/v1/export/svg", s.svg)
+	mux.HandleFunc("GET /libraries", s.libraries)
+	mux.HandleFunc("GET /libraries/{id}", s.library)
+	mux.HandleFunc("GET /libraries/{id}/file", s.libraryFile)
+	mux.HandleFunc("GET /libraries/{id}/preview", s.libraryPreview)
+
+	// other sites must not use these through the browsers of their visitors
+	sameSite := http.NewCrossOriginProtection()
+	for _, origin := range c.Origins {
+		if err := sameSite.AddTrustedOrigin(origin); err != nil {
+			return nil, err
+		}
+	}
+	for path, handle := range map[string]http.HandlerFunc{
+		"/api/v1/libraries/submit":                      s.submitLibrary,
+		"/api/v1/ai/text-to-diagram/chat-streaming":     s.diagram,
+		"/api/v1/ai/diagram-to-code/generate-streaming": s.page,
+	} {
+		mux.Handle("POST "+path, sameSite.Handler(handle))
+	}
 	mux.HandleFunc("/api/", http.NotFound)
 	if c.App != nil {
 		mux.Handle("/", app(c.App))
 	}
-	return s.allowOrigins(mux)
+	return s.allowOrigins(mux), nil
 }
 
 // allowOrigins sets the headers for pages of other origins.
@@ -68,7 +89,7 @@ func (s *server) allowOrigins(next http.Handler) http.Handler {
 		}
 		if origin := r.Header.Get("Origin"); origin != "" && slices.Contains(s.Origins, origin) {
 			h.Set("Access-Control-Allow-Origin", origin)
-			h.Set("Access-Control-Expose-Headers", "ETag")
+			h.Set("Access-Control-Expose-Headers", "ETag, X-Ratelimit-Limit, X-Ratelimit-Remaining")
 			if r.Method == http.MethodOptions && r.Header.Get("Access-Control-Request-Method") != "" {
 				h.Set("Access-Control-Allow-Methods", "GET, POST, PUT")
 				h.Set("Access-Control-Allow-Headers", "Content-Type, If-Match, If-None-Match")
@@ -85,6 +106,7 @@ func (s *server) fail(w http.ResponseWriter, r *http.Request, err error) {
 	status, class := http.StatusInternalServerError, "InternalError"
 	message := "Something went wrong on the server."
 	var tooLarge *http.MaxBytesError
+	var invalid port.Invalid
 	switch {
 	case errors.As(err, &tooLarge):
 		status, class = http.StatusRequestEntityTooLarge, "RequestTooLargeError"
@@ -93,6 +115,8 @@ func (s *server) fail(w http.ResponseWriter, r *http.Request, err error) {
 		status, class, message = http.StatusNotFound, "NotFoundError", "There is nothing at this address."
 	case errors.Is(err, port.ErrConflict):
 		status, class, message = http.StatusPreconditionFailed, "ConflictError", "The drawing was changed meanwhile."
+	case errors.As(err, &invalid):
+		status, class, message = http.StatusBadRequest, "BadRequestError", invalid.Error()
 	case errors.Is(err, errRequest), errors.Is(err, drawing.ErrNotDrawing), errors.Is(err, export.ErrNoFrame):
 		status, class, message = http.StatusBadRequest, "BadRequestError", err.Error()
 	case r.Context().Err() != nil:
@@ -125,10 +149,14 @@ func body(w http.ResponseWriter, r *http.Request, limit int64) ([]byte, error) {
 
 // writeData answers with encrypted data.
 func writeData(w http.ResponseWriter, cache string, data []byte) {
-	w.Header().Set("Content-Type", "application/octet-stream")
+	writeAs(w, "application/octet-stream", cache, data)
+}
+
+func writeAs(w http.ResponseWriter, kind, cache string, data []byte) {
+	w.Header().Set("Content-Type", kind)
 	w.Header().Set("Content-Length", strconv.Itoa(len(data)))
 	w.Header().Set("Cache-Control", cache)
-	_, _ = w.Write(data) //nolint:gosec // never shown: see the content type and nosniff
+	_, _ = w.Write(data) //nolint:gosec // never a page: see the content types and nosniff
 }
 
 const (

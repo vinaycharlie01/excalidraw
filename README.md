@@ -65,10 +65,10 @@ We'll be adding these features as drop-in plugins for the npm package in the fut
 
 ## This repository
 
-| Folder | Holds |
-| --- | --- |
-| [`frontend`](frontend/README.md) | The web app and the editor, in TypeScript and React |
-| [`backend`](backend/README.md) | The server for share links, rooms, images and live collaboration, and the SVG export, in Go |
+| Folder                           | Holds                                                                                                                     |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| [`frontend`](frontend/README.md) | The web app and the editor, in TypeScript and React                                                                       |
+| [`backend`](backend/README.md)   | The server for share links, rooms, images, live collaboration, shape libraries and AI features, and the SVG export, in Go |
 
 With [Docker](https://docs.docker.com/get-docker/), this starts everything on http://localhost:3002:
 

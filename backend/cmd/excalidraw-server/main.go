@@ -1,5 +1,5 @@
 // Command excalidraw-server serves the Excalidraw web app, and is the backend
-// for its share links and live collaboration. This file is the composition
+// for its share links, live collaboration, libraries and AI features. This file is the composition
 // root: it is the only place that knows which adapters stand behind the ports.
 package main
 
@@ -22,6 +22,7 @@ import (
 
 	"github.com/vinaycharlie01/excalidraw/backend/internal/adapter/primary/socketio"
 	"github.com/vinaycharlie01/excalidraw/backend/internal/adapter/primary/web"
+	"github.com/vinaycharlie01/excalidraw/backend/internal/adapter/secondary/claude"
 	"github.com/vinaycharlie01/excalidraw/backend/internal/adapter/secondary/disk"
 	"github.com/vinaycharlie01/excalidraw/backend/internal/adapter/secondary/fonts"
 	fontfiles "github.com/vinaycharlie01/excalidraw/backend/internal/adapter/secondary/fonts/files"
@@ -38,6 +39,8 @@ const (
 	// databaseVariable is not a flag, because the address has a password and
 	// everyone on the computer can see the flags of a program.
 	databaseVariable = "DATABASE_URL"
+	// keyVariable isn't a flag either, for the same reason.
+	keyVariable = "ANTHROPIC_API_KEY"
 )
 
 func main() {
@@ -52,10 +55,13 @@ func run() error {
 	data := flag.String("data", "data", "`folder` for shared drawings, rooms and images; not used with DATABASE_URL")
 	appFolder := flag.String("app", "", "`folder` of the built web app; without it, only the backend runs")
 	allow := flag.String("allow-origins", "", "comma-separated `origins` of other sites that may use the backend")
+	aiLimit := flag.Int("ai-limit", 100, "`requests` a day that one address can make to the AI features")
+	approve := flag.String("approve-library", "", "show the submitted library with this `id` to everyone, and exit")
+	remove := flag.String("remove-library", "", "remove the library with this `id`, and exit")
 	verbose := flag.Bool("v", false, "log connections")
 	flag.Usage = func() {
 		_, _ = fmt.Fprintf(flag.CommandLine.Output(), "Usage: excalidraw-server [options]\n\n"+
-			"Data is kept in a folder, or in PostgreSQL if %s is set to its\npostgres:// address.\n\n", databaseVariable)
+			"Data is kept in a folder, or in PostgreSQL if %s is set to its\npostgres:// address. The AI features use Claude, and need %s.\n\n", databaseVariable, keyVariable)
 		flag.PrintDefaults()
 	}
 	flag.Parse()
@@ -86,21 +92,40 @@ func run() error {
 		return err
 	}
 	defer func() { _ = blobs.Close() }()
+	libraries := service.NewLibraries(blobs, time.Now)
+	switch {
+	case *approve != "":
+		return libraries.Approve(ctx, *approve)
+	case *remove != "":
+		return libraries.Remove(ctx, *remove)
+	}
 	f, err := fonts.New(fontfiles.Files)
+	if err != nil {
+		return err
+	}
+	var ai port.AI
+	if key := os.Getenv(keyVariable); key != "" {
+		ai = service.NewAI(claude.New(key), *aiLimit, time.Now)
+	} else {
+		log.Info("the AI features are off", "missing", keyVariable)
+	}
+	handler, err := web.New(web.Config{
+		Storage:   service.NewStorage(blobs),
+		Exporter:  service.NewExporter(f, time.Now),
+		Libraries: libraries,
+		AI:        ai,
+		Relay:     socketio.New(service.NewRelay(), origins, log),
+		App:       app,
+		Origins:   origins,
+		Log:       log,
+	})
 	if err != nil {
 		return err
 	}
 
 	srv := &http.Server{
-		Addr: *addr,
-		Handler: web.New(web.Config{
-			Storage:  service.NewStorage(blobs),
-			Exporter: service.NewExporter(f, time.Now),
-			Relay:    socketio.New(service.NewRelay(), origins, log),
-			App:      app,
-			Origins:  origins,
-			Log:      log,
-		}),
+		Addr:              *addr,
+		Handler:           handler,
 		ReadHeaderTimeout: headerTimeout,
 		ReadTimeout:       requestTimeout,
 		WriteTimeout:      requestTimeout,

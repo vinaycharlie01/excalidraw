@@ -1,6 +1,8 @@
 # The web app, its Go backend and a database, on http://localhost:3002:
 #
 #   POSTGRES_PASSWORD=<choose one, of letters and digits> docker compose up --build
+#
+# Set ANTHROPIC_API_KEY as well to turn on the AI features.
 services:
   server:
     build: .
@@ -8,6 +10,7 @@ services:
       - "127.0.0.1:3002:3002"
     environment:
       DATABASE_URL: postgres://excalidraw:${POSTGRES_PASSWORD:?choose a password}@db:5432/excalidraw?sslmode=disable
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
     depends_on:
       db:
         condition: service_healthy

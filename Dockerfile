@@ -13,11 +13,6 @@ RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     pnpm install --frozen-lockfile \
     --store-dir /pnpm/store --package-import-method copy \
     --config.fetch-timeout=600000
-# the same as in "task build-app"
-ENV VITE_APP_BACKEND_V2_GET_URL=/api/v2/ \
-    VITE_APP_BACKEND_V2_POST_URL=/api/v2/post/ \
-    VITE_APP_STORAGE_URL=/api/v1 \
-    VITE_APP_WS_SERVER_URL=/
 RUN pnpm build:app:docker
 
 FROM --platform=${BUILDPLATFORM} golang:1.27 AS server

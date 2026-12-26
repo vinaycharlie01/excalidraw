@@ -93,12 +93,6 @@ export interface SharedDrawings {
 // other services
 // -----------------------------------------------------------------------------
 
-/** Where Excalidraw+ picks up the drawings that are exported to it. */
-export interface PlusTransfer {
-  saveScene(id: string, scene: Blob, name: string): Promise<void>;
-  saveFiles(id: string, files: readonly EncryptedFile[]): Promise<SavedFiles>;
-}
-
 export interface AI {
   /** `onPartial` gets what there is of the page so far. */
   diagramToCode(
@@ -178,7 +172,6 @@ export interface Ports {
   roomServer: RoomServer;
   files: FileStorage;
   sharedDrawings: SharedDrawings;
-  plus: PlusTransfer;
   ai: AI;
   errors: ErrorReporter;
   browser: BrowserStorage;

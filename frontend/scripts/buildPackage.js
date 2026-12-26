@@ -7,13 +7,22 @@ const { sassPlugin } = require("esbuild-sass-plugin");
 
 const { parseEnvVariables } = require("../packages/excalidraw/env.cjs");
 
+// apps that embed the editor don't have our server
+const LIBRARY_SITE = {
+  VITE_APP_LIBRARY_URL: "https://libraries.excalidraw.com",
+  VITE_APP_LIBRARY_BACKEND:
+    "https://us-central1-excalidraw-room-persistence.cloudfunctions.net/libraries",
+};
+
 const ENV_VARS = {
   development: {
     ...parseEnvVariables(`${__dirname}/../.env.development`),
+    ...LIBRARY_SITE,
     DEV: true,
   },
   production: {
     ...parseEnvVariables(`${__dirname}/../.env.production`),
+    ...LIBRARY_SITE,
     PROD: true,
   },
 };

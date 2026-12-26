@@ -11,7 +11,6 @@ import type {
   SharedDrawings,
 } from "../../ports";
 
-/** as many as Firestore makes */
 const MAX_ATTEMPTS = 5;
 
 /** The server stores a scene as the IV followed by the ciphertext. */
@@ -101,7 +100,7 @@ export const createServer = (
   };
 };
 
-/** The interface of json.excalidraw.com, which the Go server has as well. */
+/** The server has the interface of json.excalidraw.com for these. */
 export const createSharedDrawings = ({
   getUrl,
   postUrl,

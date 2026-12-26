@@ -161,7 +161,7 @@
             ],
             "patterns": [
               {
-                "group": ["idb-keyval", "firebase", "firebase/*", "socket.io-client", "@sentry/*", "i18next-browser-languagedetector"],
+                "group": ["idb-keyval", "socket.io-client", "@sentry/*", "i18next-browser-languagedetector"],
                 "message": "Only adapters/secondary may use it: go through a port (excalidraw-app/ports)."
               }
             ]
