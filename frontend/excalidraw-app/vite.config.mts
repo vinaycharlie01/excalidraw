@@ -1,0 +1,105 @@
+import path from "path";
+import { defineConfig, loadEnv } from "vite";
+import react from "@vitejs/plugin-react";
+import svgrPlugin from "vite-plugin-svgr";
+import { ViteEjsPlugin } from "vite-plugin-ejs";
+import checker from "vite-plugin-checker";
+import { createHtmlPlugin } from "vite-plugin-html";
+import { woff2BrowserPlugin } from "../scripts/woff2/woff2-vite-plugins";
+import { brotliPlugin } from "../scripts/brotli-vite-plugin.mjs";
+
+export default defineConfig(({ mode }) => {
+  // To load .env variables
+  const envVars = loadEnv(mode, `../`);
+  // https://vitejs.dev/config/
+  return {
+    css: {
+      preprocessorOptions: {
+        scss: {
+          // use Sass's modern compiler API (the legacy JS API is deprecated)
+          api: "modern-compiler",
+        },
+      },
+    },
+    server: {
+      port: Number(envVars.VITE_APP_PORT || 3000),
+      // open the browser
+      open: true,
+    },
+    // We need to specify the envDir since now there are no
+    //more located in parallel with the vite.config.ts file but in parent dir
+    envDir: "../",
+    resolve: {
+      // resolve workspace packages (linked through node_modules) to their
+      // sources: see the "excalidraw-source" condition in their `exports`
+      conditions: ["excalidraw-source"],
+    },
+    build: {
+      outDir: "build",
+      rollupOptions: {
+        output: {
+          assetFileNames(chunkInfo) {
+            if (chunkInfo?.name?.endsWith(".woff2")) {
+              const family = chunkInfo.name.split("-")[0];
+              return `fonts/${family}/[name][extname]`;
+            }
+
+            return "assets/[name]-[hash][extname]";
+          },
+          // a chunk per language, but en.json and percentages.json, which are
+          // always needed
+          manualChunks(id) {
+            // Bundler runtime helpers (dynamic import preloading, CJS interop)
+            // would otherwise live in the main bundle, and every lazy chunk
+            // importing them would get a new file name with each deploy. Tabs
+            // still running the previous version would then fail to load
+            // lazy chunks (e.g. mermaid) after a deploy.
+            if (
+              id === "\0vite/preload-helper.js" ||
+              id === "\0commonjsHelpers.js"
+            ) {
+              return "bundler-helpers";
+            }
+
+            if (
+              id.includes("packages/excalidraw/locales") &&
+              id.match(/en.json|percentages.json/) === null
+            ) {
+              const index = id.indexOf("locales/");
+              // Taking the substring after "locales/"
+              return `locales/${id.substring(index + 8)}`;
+            }
+
+            if (id.includes("@codemirror/") || id.includes("@lezer/")) {
+              return "codemirror.chunk";
+            }
+          },
+        },
+      },
+      // don't auto-inline small assets such as fonts
+      assetsInlineLimit: 0,
+    },
+    plugins: [
+      woff2BrowserPlugin(),
+      react(),
+      checker({
+        typescript: true,
+        eslint:
+          envVars.VITE_APP_ENABLE_ESLINT === "false"
+            ? undefined
+            : { lintCommand: 'eslint "./**/*.{js,ts,tsx}"' },
+        overlay: {
+          initialIsOpen: envVars.VITE_APP_COLLAPSE_OVERLAY === "false",
+          badgeStyle: "margin-bottom: 4rem; margin-left: 1rem",
+        },
+      }),
+      svgrPlugin(),
+      ViteEjsPlugin(),
+      createHtmlPlugin({
+        minify: true,
+      }),
+      brotliPlugin(),
+    ],
+    publicDir: "../public",
+  };
+});

@@ -52,20 +52,91 @@ The Excalidraw editor (npm package) supports:
 
 ## Excalidraw.com
 
-The app hosted at [excalidraw.com](https://excalidraw.com) is a minimal showcase of what you can build with Excalidraw. Its [source code](https://github.com/excalidraw/excalidraw/tree/master/excalidraw-app) is part of this repository as well, and the app features:
+The app hosted at [excalidraw.com](https://excalidraw.com) is a minimal showcase of what you can build with Excalidraw. Its [source code](frontend/excalidraw-app) is part of this repository as well, and the app features:
 
-- 📡 **PWA support**: works offline.
 - 🤼 **Real-time collaboration**: draw together in the same scene.
-- 🔒 **End-to-end encryption**: the server can't read what you draw.
-- 💾 **Local-first**: autosaves to the browser.
+- 🔒 **End-to-end encryption**: the server can't read shared links and live sessions.
+- 💾 **Autosave**: your own drawing is kept on the server, not in the browser.
 - 🔗 **Shareable links**: export to a read-only link you can share with others.
 - ✨ **Generative AI**: text to diagram and wireframe to code.
 
 We'll be adding these features as drop-in plugins for the npm package in the future.
 
-## Quick start
+## This repository
 
-**Note:** the following instructions are for installing the Excalidraw [npm package](https://www.npmjs.com/package/@excalidraw/excalidraw) when integrating Excalidraw into your own app. To run the repository locally for development, please refer to our [Development Guide](https://plus.excalidraw.com/docs/sdk/development).
+| Folder | Holds |
+| --- | --- |
+| [`frontend`](frontend/README.md) | The web app and the editor, in TypeScript and React |
+| [`backend`](backend/README.md) | The server for share links, rooms, images, live collaboration, shape libraries and AI features, and the SVG export, in Go |
+
+## Run it locally
+
+Get the code first, and run everything below in its folder:
+
+```bash
+git clone https://github.com/vinaycharlie01/excalidraw.git
+cd excalidraw
+```
+
+On Windows, use WSL or Git Bash.
+
+### With Docker
+
+The easiest way. It needs [Docker](https://docs.docker.com/get-docker/) with its Compose and Buildx plugins. Docker Desktop has both; with Docker from Homebrew or a Linux package, check that `docker compose version` and `docker buildx version` work. This starts the app, the Go server and PostgreSQL:
+
+```bash
+POSTGRES_PASSWORD=<choose one, of letters and digits> docker compose up --build
+```
+
+Open http://localhost:3002. The first build takes a while.
+
+### Without Docker
+
+Install:
+
+- [Go](https://go.dev/dl/) 1.27 or newer
+- [Node.js](https://nodejs.org) 22.13 or newer
+- [pnpm](https://pnpm.io/installation): `npm install -g pnpm`
+- [Task](https://taskfile.dev/installation/): `go install github.com/go-task/task/v3/cmd/task@latest`. If `task` isn't found afterwards, add the folder `$(go env GOPATH)/bin` to your `PATH`
+
+Then build and start everything:
+
+```bash
+task serve
+```
+
+Open http://localhost:3002. If that port is taken, choose another with `task serve -- -addr localhost:8080`.
+
+### To change the code
+
+Install the packages once, then start the server and the app in two terminals:
+
+```bash
+task install
+
+task dev-server   # terminal 1: the Go server
+task dev-app      # terminal 2: the React app
+```
+
+Open http://localhost:3001. Changes to the React code show up right away; restart `task dev-server` after changing Go code.
+
+`task check` runs all tests and linters. It also needs [golangci-lint](https://golangci-lint.run/docs/welcome/install/). `task` lists the other commands.
+
+### Settings
+
+All are optional without Docker. Set them in the terminal before starting the server.
+
+| Variable | For |
+| --- | --- |
+| `DATABASE_URL` | Keeps data in an existing PostgreSQL database, such as `postgres://user:password@localhost:5432/excalidraw?sslmode=disable`. Otherwise it goes to files in `backend/data` |
+| `ANTHROPIC_API_KEY` | Turns on the AI features. Your Anthropic account pays for them |
+| `POSTGRES_PASSWORD` | The password of the database that Docker Compose starts. Needed there, and only there |
+
+More about the server, such as approving shape libraries, is in [its README](backend/README.md).
+
+## Use the editor in your app
+
+**Note:** the following instructions are for installing the Excalidraw [npm package](https://www.npmjs.com/package/@excalidraw/excalidraw) when integrating Excalidraw into your own app. To run this repository, see [Run it locally](#run-it-locally).
 
 Use `npm`, `yarn` or `pnpm` to install the package.
 

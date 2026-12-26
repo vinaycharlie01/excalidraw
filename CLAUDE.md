@@ -1,35 +1,34 @@
 # CLAUDE.md
 
-## Project Structure
+Excalidraw with a Go backend. Both halves are hexagonal: dependencies point inwards, and adapters are only wired in the composition roots.
 
-Excalidraw is a **monorepo** with a clear separation between the core library and the application:
+| Folder | Holds | Read first |
+| --- | --- | --- |
+| `backend/` | Go module: `internal/{domain,port,service,adapter}`, wired in `cmd/*` | `backend/README.md` |
+| `frontend/excalidraw-app/` | The web app: `domain`, `ports`, `application`, `adapters`, wired in `composition.ts` | `frontend/README.md` |
+| `frontend/packages/` | The editor library, layered as upstream: `common`, `math`, `element`, `history`, `excalidraw` | `frontend/AGENTS.md` |
 
-- **`packages/excalidraw/`** - Main React component library published to npm as `@excalidraw/excalidraw`
-- **`excalidraw-app/`** - Full-featured web application (excalidraw.com) that uses the library
-- **`packages/`** - Core packages: `@excalidraw/common`, `@excalidraw/element`, `@excalidraw/history`, `@excalidraw/math`, `@excalidraw/utils`
-- **`examples/`** - Integration examples (NextJS, browser script)
+## Commands
 
-## Development Workflow
-
-1. **Package Development**: Work in `packages/*` for editor features
-2. **App Development**: Work in `excalidraw-app/` for app-specific features
-3. **Testing**: Always run `pnpm test:update` before committing
-4. **Type Safety**: Use `pnpm test:typecheck` to verify TypeScript
-
-## Development Commands
+`task` in the root lists all of them.
 
 ```bash
-pnpm test:typecheck  # TypeScript type checking
-pnpm test:update     # Run all tests (with snapshot updates)
-pnpm fix             # Auto-fix formatting and linting issues
+task check                  # everything a change must pass
+task lint test-race         # backend only
+task lint-app test-app      # frontend only
+cd frontend && pnpm fix     # formatting and lint of the frontend
+cd frontend && pnpm test:update  # its tests, with snapshot updates; run before committing
 ```
 
-## Architecture Notes
+## Conventions
 
-### Package System
+- Services (HTTP, sockets, databases, files) are used by secondary adapters only. ESLint enforces it in the app.
+- The frontend stores nothing in the browser. What it keeps goes through the port `workspace` to the backend.
+- Go tests are table-driven and use the standard library. SQL goes in `queries/*.sql` for sqlc, and table changes in a new migration.
+- After changing fonts run `task fonts`; after changing drawing code in `frontend/packages` run `task oracle`.
 
-- Uses pnpm workspaces for monorepo management
-- Internal packages depend on each other via `workspace:*` and resolve to their sources through the `excalidraw-source` export condition (enabled in tsconfig, Vite, Vitest and the esbuild scripts); `publishConfig.exports` holds the published dist exports
-- A package can't import itself by name: use relative imports inside a package
-- Build system uses esbuild for packages, Vite for the app
-- TypeScript throughout with strict configuration
+### Packages
+
+- pnpm workspace. Packages depend on each other via `workspace:*` and resolve to their sources through the `excalidraw-source` export condition (enabled in tsconfig, Vite, Vitest and the esbuild scripts); `publishConfig.exports` holds the published dist exports.
+- A package can't import itself by name: use relative imports inside a package.
+- esbuild builds the packages, Vite the app.

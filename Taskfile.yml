@@ -1,0 +1,134 @@
+version: "3"
+
+vars:
+  # Playwright's own browser unless CHROMIUM names another one.
+  CHROMIUM: '{{.CHROMIUM | default ""}}'
+  FONTS: frontend/packages/excalidraw/fonts
+  FONT_COPIES: backend/internal/adapter/secondary/fonts/files
+
+tasks:
+  default:
+    desc: List available tasks
+    silent: true
+    cmds:
+      - task --list
+
+  serve:
+    desc: Build everything and serve it on http://localhost:3002
+    dir: backend
+    deps: [build, build-app]
+    cmds:
+      - bin/excalidraw-server -app ../frontend/excalidraw-app/build {{.CLI_ARGS}}
+
+  check:
+    desc: Everything a change must pass
+    deps: [lint, test-race, lint-app, test-app]
+
+  # --- backend ---
+
+  build:
+    desc: Build backend/bin/excalidraw and backend/bin/excalidraw-server
+    dir: backend
+    cmds:
+      - go build ./...
+      - go build -trimpath -ldflags "-s -w" -o bin/ ./cmd/...
+
+  dev-server:
+    desc: Run the backend for the app started by "task dev-app"
+    dir: backend
+    cmds:
+      - go run ./cmd/excalidraw-server -v -allow-origins http://localhost:3001 {{.CLI_ARGS}}
+
+  test:
+    desc: Run the Go tests, parity fixtures included; those of the database need TEST_DATABASE_URL
+    dir: backend
+    cmds:
+      - go test ./...
+
+  test-race:
+    desc: Run the Go tests with the race detector
+    dir: backend
+    cmds:
+      - go test -race ./...
+
+  bench:
+    desc: Run the benchmarks
+    dir: backend
+    cmds:
+      - go test -run '^$' -bench . -benchmem ./...
+
+  fmt:
+    desc: Format the Go code
+    dir: backend
+    cmds:
+      - gofmt -w .
+
+  lint:
+    desc: Check formatting, vet and golangci-lint
+    dir: backend
+    cmds:
+      - test -z "$(gofmt -l .)"
+      - go vet ./...
+      - golangci-lint run ./...
+
+  generate:
+    desc: Generate the database code from its SQL, after changing that
+    dir: backend/internal/adapter/secondary/postgres
+    cmds:
+      - go run github.com/sqlc-dev/sqlc/cmd/sqlc@v1.32.0 generate
+
+  # --- frontend ---
+
+  install:
+    desc: Install the packages of the frontend
+    dir: frontend
+    sources: [package.json, pnpm-lock.yaml, "*/package.json", "packages/*/package.json"]
+    generates: [node_modules/.modules.yaml]
+    cmds:
+      - pnpm install --frozen-lockfile
+
+  build-app:
+    desc: Build the React app for excalidraw-server, into frontend/excalidraw-app/build
+    dir: frontend
+    deps: [install]
+    cmds:
+      - pnpm build
+
+  dev-app:
+    desc: Run the React app with live reload on http://localhost:3001
+    dir: frontend
+    cmds:
+      - pnpm start
+
+  test-app:
+    desc: Run the frontend tests
+    dir: frontend
+    deps: [install]
+    cmds:
+      - pnpm test:app --watch=false
+
+  lint-app:
+    desc: Check formatting, ESLint (architecture included) and types of the frontend
+    dir: frontend
+    deps: [install]
+    cmds:
+      - pnpm test:other
+      - pnpm test:code
+      - pnpm test:typecheck
+
+  # --- shared ---
+
+  fonts:
+    desc: Copy the fonts of the frontend to the backend, after changing them
+    cmds:
+      - rm -rf {{.FONT_COPIES}}/*/
+      - cd {{.FONTS}} && for f in */*.woff2; do mkdir -p "{{.ROOT_DIR}}/{{.FONT_COPIES}}/$(dirname "$f")" && cp "$f" "{{.ROOT_DIR}}/{{.FONT_COPIES}}/$f"; done
+
+  oracle:
+    desc: Record the fixtures of the backend from the original TypeScript, in Chromium
+    dir: frontend
+    deps: [install]
+    env:
+      CHROMIUM: "{{.CHROMIUM}}"
+    cmds:
+      - node scripts/oracle/run.mjs

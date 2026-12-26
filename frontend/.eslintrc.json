@@ -1,0 +1,203 @@
+{
+  "extends": ["@excalidraw/eslint-config", "react-app"],
+  "rules": {
+    "import/order": [
+      "warn",
+      {
+        "groups": ["builtin", "external", "internal", "parent", "sibling", "index", "object", "type"],
+        "pathGroups": [
+          {
+            "pattern": "@excalidraw/**",
+            "group": "external",
+            "position": "after"
+          }
+        ],
+        "newlines-between": "always-and-inside-groups",
+        "warnOnUnassignedImports": true
+      }
+    ],
+    "import/no-anonymous-default-export": "off",
+    "no-restricted-globals": "off",
+    "@typescript-eslint/consistent-type-imports": [
+      "error",
+      {
+        "prefer": "type-imports",
+        "disallowTypeAnnotations": false,
+        "fixStyle": "separate-type-imports"
+      }
+    ],
+    "no-restricted-imports": [
+      "error",
+      {
+        "name": "jotai",
+        "message": "Do not import from \"jotai\" directly. Use our app-specific modules (\"editor-jotai\" or \"app-jotai\")."
+      }
+    ],
+    "react/jsx-no-target-blank": [
+      "error",
+      {
+        "allowReferrer": true
+      }
+    ],
+    "import/no-cycle": [
+      "error",
+      {
+        "ignoreExternal": true
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["packages/excalidraw/**/*.{ts,tsx}"],
+      "excludedFiles": ["packages/excalidraw/**/*.test.{ts,tsx}", "packages/excalidraw/**/*.test.*.{ts,tsx}"],
+      "rules": {
+        "@typescript-eslint/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@excalidraw/excalidraw"],
+                "message": "Do not import from the barrel 'index.tsx' files. Use direct relative imports to the specific module instead.",
+                "allowTypeImports": true
+              }
+            ],
+            "paths": [".", "..", "../..", "../../..", "../../../..", "../../../../..", "../index", "../../index", "../../../index", "../../../../index"]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "packages/element/src/binding.ts",
+        "packages/element/src/bounds.ts",
+        "packages/element/src/collision.ts",
+        "packages/element/src/distance.ts",
+        "packages/element/src/elbowArrow.ts",
+        "packages/element/src/fractionalIndex.ts",
+        "packages/element/src/frame.ts",
+        "packages/element/src/linearElementEditor.ts",
+        "packages/element/src/mutateElement.ts",
+        "packages/element/src/selection.ts",
+        "packages/element/src/shape.ts",
+        "packages/element/src/stickyNote.ts",
+        "packages/element/src/textElement.ts",
+        "packages/element/src/utils.ts",
+        "packages/element/src/viewport.ts"
+      ],
+      "rules": {
+        "import/no-cycle": "off"
+      }
+    },
+    {
+      "files": ["excalidraw-app/**/*.{ts,tsx}"],
+      "excludedFiles": ["excalidraw-app/tests/**"],
+      "rules": {
+        "import/no-restricted-paths": [
+          "error",
+          {
+            "zones": [
+              {
+                "target": "./excalidraw-app/domain",
+                "from": "./excalidraw-app/ports",
+                "message": "The domain knows nothing of the other layers."
+              },
+              {
+                "target": "./excalidraw-app/domain",
+                "from": "./excalidraw-app/application",
+                "message": "The domain knows nothing of the other layers."
+              },
+              {
+                "target": "./excalidraw-app/domain",
+                "from": "./excalidraw-app/adapters",
+                "message": "The domain knows nothing of the other layers."
+              },
+              {
+                "target": "./excalidraw-app/ports",
+                "from": "./excalidraw-app/application",
+                "message": "Ports only know the domain."
+              },
+              {
+                "target": "./excalidraw-app/ports",
+                "from": "./excalidraw-app/adapters",
+                "message": "Ports only know the domain."
+              },
+              {
+                "target": "./excalidraw-app/application",
+                "from": "./excalidraw-app/adapters",
+                "message": "Go through a port."
+              },
+              {
+                "target": "./excalidraw-app/adapters/primary",
+                "from": "./excalidraw-app/adapters/secondary",
+                "message": "Go through a port."
+              },
+              {
+                "target": "./excalidraw-app/adapters/secondary",
+                "from": "./excalidraw-app/adapters/primary",
+                "message": "Adapters don't know each other."
+              },
+              {
+                "target": "./excalidraw-app/adapters/secondary",
+                "from": "./excalidraw-app/application",
+                "message": "Secondary adapters only know the ports."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["excalidraw-app/{domain,ports,application}/**/*.{ts,tsx}", "excalidraw-app/adapters/primary/**/*.{ts,tsx}"],
+      "excludedFiles": ["excalidraw-app/application/state.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "jotai",
+                "message": "Do not import from \"jotai\" directly. Use our app-specific modules (\"editor-jotai\" or \"app-jotai\")."
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["socket.io-client"],
+                "message": "Only adapters/secondary may use it: go through a port (excalidraw-app/ports)."
+              }
+            ]
+          }
+        ],
+        "no-restricted-globals": [
+          "error",
+          {
+            "name": "fetch",
+            "message": "Only adapters/secondary may use it: go through a port (excalidraw-app/ports)."
+          }
+        ]
+      }
+    },
+    {
+      "files": ["excalidraw-app/**/*.{ts,tsx}", "packages/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-syntax": [
+          "error",
+          {
+            "selector": "Identifier[name=/^(localStorage|sessionStorage|indexedDB)$/]",
+            "message": "Nothing is stored in the browser: use the workspace (excalidraw-app/ports), or setPreference() in the editor."
+          }
+        ]
+      }
+    }
+  ],
+  "settings": {
+    "import/resolver": {
+      "node": {
+        "extensions": [".js", ".jsx", ".ts", ".tsx"]
+      }
+    },
+    "import/parsers": {
+      "@typescript-eslint/parser": [".ts", ".tsx"]
+    },
+    "import/extensions": [".js", ".jsx", ".ts", ".tsx"]
+  }
+}

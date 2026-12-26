@@ -1,20 +1,11 @@
 *
-!.env.development
-!.env.production
-!.eslintrc.json
-!.npmrc
-!.prettierrc
-!excalidraw-app/
-!package.json
-!pnpm-lock.yaml
-!pnpm-workspace.yaml
-!public/
-!packages/
-!scripts/
-!tsconfig.json
+!backend/
+!frontend/
 
-# keep (sub)sub directories at the end to exclude from explicit included
-# e.g. ./packages/excalidraw/{dist,node_modules}
+backend/bin
+backend/data
+frontend/scripts/oracle
+**/.env*.local
 **/build
 **/dist
 **/node_modules

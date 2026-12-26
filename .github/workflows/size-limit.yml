@@ -13,19 +13,24 @@ jobs:
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
       - name: Setup pnpm
         uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+        with:
+          package_json_file: frontend/package.json
       - name: Setup Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22.x
           cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
       - name: Install in packages/excalidraw
         run: pnpm install --frozen-lockfile
-        working-directory: packages/excalidraw
+        working-directory: frontend/packages/excalidraw
         env:
           CI: true
-      - uses: andresz1/size-limit-action@e7493a72a44b113341c0cf6186ab49c17c4b65c1 # v1
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          build_script: build:esm
-          skip_step: install
-          directory: packages/excalidraw
+      # not size-limit-action: to compare with the base branch it runs
+      # `npm install`, which can't install a pnpm workspace
+      - name: Build
+        run: pnpm build:esm
+        working-directory: frontend/packages/excalidraw
+      - name: Check the size limits
+        run: pnpm exec size-limit
+        working-directory: frontend/packages/excalidraw

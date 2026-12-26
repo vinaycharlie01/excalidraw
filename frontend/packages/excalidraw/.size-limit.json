@@ -1,0 +1,23 @@
+[
+  {
+    "name": "editor",
+    "path": ["dist/prod/index.js", "dist/prod/chunk-*.js"],
+    "webpack": false,
+    "running": false,
+    "limit": "1.19 MB"
+  },
+  {
+    "name": "styles",
+    "path": "dist/prod/index.css",
+    "webpack": false,
+    "running": false,
+    "limit": "35 kB"
+  },
+  {
+    "name": "locales",
+    "path": "dist/prod/locales/*.js",
+    "webpack": false,
+    "running": false,
+    "limit": "655 kB"
+  }
+]
