@@ -10,3 +10,4 @@ examples/**/public
 dev-dist
 coverage
 worktree-*/
+internal/**/testdata/
