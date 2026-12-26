@@ -297,8 +297,7 @@
     "resetLibrary": "Hành động này sẽ xóa toàn bộ thư viện của bạn. Bạn chắc chắn chứ?",
     "removeItemsFromsLibrary": "Xoá {{count}} món từ thư viện?",
     "invalidEncryptionKey": "Khóa mã hóa phải có 22 ký tự. Hợp tác trực tiếp bị vô hiệu hóa.",
-    "collabOfflineWarning": "Không có kết nối internet.\nThay đổi của bạn sẽ không được lưu!",
-    "localStorageQuotaExceeded": ""
+    "collabOfflineWarning": "Không có kết nối internet.\nThay đổi của bạn sẽ không được lưu!"
   },
   "errors": {
     "unsupportedFileType": "Loại tập tin không được hỗ trợ.",
@@ -426,7 +425,6 @@
     "headingMain": "Đã xảy ra lỗi. Hãy thử <button>tải lại trang</button>.",
     "clearCanvasMessage": "Nếu không tải lại được, hãy thử <button>dọn canvas.</button>",
     "clearCanvasCaveat": " Điều này sẽ dẫn đến mất dữ liệu bạn đã làm ",
-    "trackedToSentry": "",
     "openIssueMessage": "",
     "sceneContent": "Nội dung bản vẽ:"
   },
@@ -612,10 +610,6 @@
   },
   "welcomeScreen": {
     "app": {
-      "center_heading": "",
-      "center_heading_line2": "",
-      "center_heading_line3": "",
-      "center_heading_plus": "",
       "menuHint": ""
     },
     "defaults": {

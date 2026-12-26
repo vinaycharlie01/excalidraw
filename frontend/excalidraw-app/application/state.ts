@@ -8,11 +8,13 @@ import {
   createStore,
   type PrimitiveAtom,
 } from "jotai";
+// eslint-disable-next-line no-restricted-imports
+import { atomWithLazy } from "jotai/utils";
 import { useLayoutEffect } from "react";
 
 export const appJotaiStore = createStore();
 
-export { atom, Provider, useAtom, useAtomValue, useSetAtom };
+export { atom, atomWithLazy, Provider, useAtom, useAtomValue, useSetAtom };
 
 export const useAtomWithInitialValue = <
   T extends unknown,

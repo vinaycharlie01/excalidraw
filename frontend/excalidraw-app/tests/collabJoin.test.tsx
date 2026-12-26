@@ -7,10 +7,11 @@ import { API } from "@excalidraw/excalidraw/tests/helpers/api";
 import { act, render, waitFor } from "@excalidraw/excalidraw/tests/test-utils";
 import { vi } from "vitest";
 
-import "../composition";
 import ExcalidrawApp from "../adapters/primary/ui/App";
 import { WS_EVENTS, WS_SUBTYPES } from "../domain/constants";
 import { JOIN_ANSWER_STEP } from "../domain/joinAnswers";
+
+import "./ports";
 
 const { h } = window;
 

@@ -297,8 +297,7 @@
     "resetLibrary": "Tímto vymažete vaši knihovnu. Jste si jisti?",
     "removeItemsFromsLibrary": "Smazat {{count}} položek z knihovny?",
     "invalidEncryptionKey": "Šifrovací klíč musí mít 22 znaků. Live spolupráce je zakázána.",
-    "collabOfflineWarning": "Není k dispozici žádné internetové připojení.\nVaše změny nebudou uloženy!",
-    "localStorageQuotaExceeded": "Kvóta úložiště prohlížeče byla překročena. Změny nebudou uloženy."
+    "collabOfflineWarning": "Není k dispozici žádné internetové připojení.\nVaše změny nebudou uloženy!"
   },
   "errors": {
     "unsupportedFileType": "Nepodporovaný typ souboru.",
@@ -426,7 +425,6 @@
     "headingMain": "Chyba. Zkuste <button>znovu načíst stránku</button>.",
     "clearCanvasMessage": "Pokud opětovné načtení nefunguje, zkuste <button>vymazat plátno</button>.",
     "clearCanvasCaveat": " To povede ke ztrátě dat ",
-    "trackedToSentry": "Chyba identifikátoru {{eventId}} byl zaznamenán v našem systému.",
     "openIssueMessage": "Byli jsme velmi opatrní, abychom neuváděli informace o Vaší scéně. Pokud vaše scéna není soukromá, zvažte prosím sledování na našem <button>bug trackeru</button>. Uveďte prosím níže uvedené informace kopírováním a vložením do problému na GitHubu.",
     "sceneContent": "Obsah scény:"
   },
@@ -612,10 +610,6 @@
   },
   "welcomeScreen": {
     "app": {
-      "center_heading": "Vaše kresby se ukládají do úložiště vašeho prohlížeče.",
-      "center_heading_line2": "Úložiště prohlížeče může být nečekaně vymazáno.",
-      "center_heading_line3": "Pravidelně ukládejte svou práci do souboru, abyste o ni nepřišli.",
-      "center_heading_plus": "Chcete místo toho přejít na Excalidraw+?",
       "menuHint": "Export, nastavení, jazyky, ..."
     },
     "defaults": {

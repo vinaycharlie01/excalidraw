@@ -2,7 +2,7 @@
 
 The editor and the web app stay in TypeScript and React. What runs outside of the browser is Go:
 
-- `excalidraw-server` serves the web app, and is its only backend: for share links, rooms, images, live collaboration, shape libraries and AI. It takes the place of Firebase, `json.excalidraw.com`, `excalidraw-room`, `libraries.excalidraw.com`, `oss-ai.excalidraw.com` and nginx.
+- `excalidraw-server` serves the web app, and is its only backend: for drawings, share links, rooms, images, live collaboration, shape libraries and AI. It takes the place of Firebase, `json.excalidraw.com`, `excalidraw-room`, `libraries.excalidraw.com`, `oss-ai.excalidraw.com` and nginx.
 - `excalidraw` turns drawings into SVG images on the command line, and the server does so over HTTP.
 
 ## Run it
@@ -21,25 +21,33 @@ The web app expects the server on its own address, and in development on port 30
 
 ## HTTP interface
 
-Drawings and images are encrypted in the browser, except for the export, libraries and what is sent to the AI. The key is only in the link, after `#`, which browsers don't send.
+Shared drawings, rooms and their images are encrypted in the browser. The key is only in the link, after `#`, which browsers don't send. Workspaces, the export, libraries and what is sent to the AI are not encrypted by the browser.
 
-| Request                                                    | Does                                                                                                                                                                               |
-| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `POST /api/v2/post/`                                       | Stores a shared drawing; answers `{"id": …}`                                                                                                                                       |
-| `GET /api/v2/{id}`                                         | Returns it                                                                                                                                                                         |
-| `GET /api/v1/rooms/{room}/scene`                           | Returns the drawing of a room, with its version as `ETag`                                                                                                                          |
-| `PUT /api/v1/rooms/{room}/scene`                           | Replaces it. Needs `If-Match` with the version, or `If-None-Match: *` for a new room; answers 412 if someone else was faster                                                       |
-| `GET`, `PUT /api/v1/files/{rooms,shareLinks}/{owner}/{id}` | An image of a room or a shared drawing                                                                                                                                             |
-| `POST /api/v1/export/svg`                                  | Turns the `.excalidraw` file in the body into an image. Options: `dark`, `transparent`, `background`, `frame`, `noFonts`, `padding`, `scale`, `width`, `height`, `side`, `maxSide` |
-| `GET /libraries`, `/libraries/{id}`                        | Pages with the approved libraries, or with one of them                                                                                                                             |
-| `GET /libraries/{id}/{file,preview}`                       | Its shapes, and a picture of them                                                                                                                                                  |
-| `POST /api/v1/libraries/submit`                            | Submits a library, as a form; answers `{"url": …}` with its page                                                                                                                   |
-| `POST /api/v1/ai/text-to-diagram/chat-streaming`           | Continues a conversation, `{"messages": [{"role", "content"}]}`, with Mermaid code                                                                                                 |
-| `POST /api/v1/ai/diagram-to-code/generate-streaming`       | Turns a wireframe, `{"image", "texts", "theme"}`, into an HTML page                                                                                                                |
-| `/socket.io/`                                              | Live collaboration, over WebSocket                                                                                                                                                 |
-| `GET /healthz`                                             | Answers `ok`                                                                                                                                                                       |
+| Request | Does |
+| --- | --- |
+| `POST /api/v1/workspace` | Gives the browser a workspace, if it has none, as a cookie |
+| `GET`, `PUT /api/v1/workspace/{drawing,library,chats}` | A document of the workspace. `PUT` needs `If-Match` or `If-None-Match: *`, like a room; `If-Match: *` replaces any version |
+| `GET`, `PATCH /api/v1/workspace/settings` | Its settings. `PATCH` changes those in the body and keeps the others |
+| `GET`, `PUT /api/v1/workspace/files/{id}` | An image of its drawing |
+| `POST /api/v2/post/` | Stores a shared drawing; answers `{"id": …}` |
+| `GET /api/v2/{id}` | Returns it |
+| `GET /api/v1/rooms/{room}/scene` | Returns the drawing of a room, with its version as `ETag` |
+| `PUT /api/v1/rooms/{room}/scene` | Replaces it. Needs `If-Match` with the version, or `If-None-Match: *` for a new room; answers 412 if someone else was faster |
+| `GET`, `PUT /api/v1/files/{rooms,shareLinks}/{owner}/{id}` | An image of a room or a shared drawing |
+| `POST /api/v1/export/svg` | Turns the `.excalidraw` file in the body into an image. Options: `dark`, `transparent`, `background`, `frame`, `noFonts`, `padding`, `scale`, `width`, `height`, `side`, `maxSide` |
+| `GET /libraries`, `/libraries/{id}` | Pages with the approved libraries, or with one of them |
+| `GET /libraries/{id}/{file,preview}` | Its shapes, and a picture of them |
+| `POST /api/v1/libraries/submit` | Submits a library, as a form; answers `{"url": …}` with its page |
+| `POST /api/v1/ai/text-to-diagram/chat-streaming` | Continues a conversation, `{"messages": [{"role", "content"}]}`, with Mermaid code |
+| `POST /api/v1/ai/diagram-to-code/generate-streaming` | Turns a wireframe, `{"image", "texts", "theme"}`, into an HTML page |
+| `/socket.io/` | Live collaboration, over WebSocket |
+| `GET /healthz` | Answers `ok` |
 
 The AI answers with server-sent events while it writes.
+
+### Workspaces
+
+What the web app keeps for a person is on the server, not in the browser. There are no accounts: the browser gets a random id in a cookie that scripts can't read and other sites can't use. Without the cookie, as in another browser or after deleting cookies, there is a new, empty workspace. The browser drops it 400 days after the last visit. Those who run the server can read workspaces. Images that a drawing no longer uses stay on the server.
 
 Whoever knows the id of a room can write to it. There are no accounts and no limit on how much is stored, so don't open the server to the internet without a proxy that limits requests.
 
@@ -47,10 +55,10 @@ All members of a room must be on the same server.
 
 ## Storage
 
-|                       | Where                                    | For                                           |
-| --------------------- | ---------------------------------------- | --------------------------------------------- |
-| Default               | Files under `-data`, for one server only | Trying it out, a small server                 |
-| `DATABASE_URL` is set | PostgreSQL                               | Everything else; several servers can share it |
+|  | Where | For |
+| --- | --- | --- |
+| Default | Files under `-data`, for one server only | Trying it out, a small server |
+| `DATABASE_URL` is set | PostgreSQL | Everything else; several servers can share it |
 
 ```sh
 DATABASE_URL='postgres://user:password@host/database' task serve
@@ -83,20 +91,20 @@ The account pays for what everyone on the server asks. An address can make 100 r
 
 ## Not replaced
 
-Excalidraw+ is a separate product, and the app only links to it. "Export to Excalidraw+" is gone, since it needs Excalidraw's own Firebase. The CDN and analytics addresses in `index.html` are as before.
+Excalidraw+ is a separate product, and the app only links to it. "Export to Excalidraw+" is gone, since it needs Excalidraw's own Firebase. The app loads nothing from other servers by itself, analytics included.
 
 ## Architecture
 
 Hexagonal; dependencies point inwards only.
 
-| Package                        | Holds                                                                           | May import   |
-| ------------------------------ | ------------------------------------------------------------------------------- | ------------ |
-| `internal/domain/*`            | Geometry, sketching, elements. Pure: no I/O, no context                         | domain       |
-| `internal/port`                | Incoming and outgoing interfaces                                                | domain       |
-| `internal/service`             | Use cases                                                                       | domain, port |
-| `internal/adapter/primary/*`   | Ways in: command line (`cli`), HTTP (`web`), collaboration (`socketio`)         | port, domain |
+| Package | Holds | May import |
+| --- | --- | --- |
+| `internal/domain/*` | Geometry, sketching, elements. Pure: no I/O, no context | domain |
+| `internal/port` | Incoming and outgoing interfaces | domain |
+| `internal/service` | Use cases | domain, port |
+| `internal/adapter/primary/*` | Ways in: command line (`cli`), HTTP (`web`), collaboration (`socketio`) | port, domain |
 | `internal/adapter/secondary/*` | Ways out: fonts (`fonts`), files (`disk`), database (`postgres`), AI (`claude`) | port, domain |
-| `cmd/*`                        | Composition roots                                                               | everything   |
+| `cmd/*` | Composition roots | everything |
 
 ## Export from the command line
 

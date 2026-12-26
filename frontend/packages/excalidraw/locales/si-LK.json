@@ -297,8 +297,7 @@
     "resetLibrary": "පුස්තකාලය යළි සකසන්න",
     "removeItemsFromsLibrary": "පුස්තකාලයෙන් අයිතම ඉවත් කරන්න",
     "invalidEncryptionKey": "වලංගු නොවන ගුප්තකේතන යතුර",
-    "collabOfflineWarning": "සහයෝගිතාව ඕෆ්ලයින් ඇඟවීම",
-    "localStorageQuotaExceeded": ""
+    "collabOfflineWarning": "සහයෝගිතාව ඕෆ්ලයින් ඇඟවීම"
   },
   "errors": {
     "unsupportedFileType": "සහාය නොදක්වන ගොනු වර්ගය",
@@ -426,7 +425,6 @@
     "headingMain": "ප්‍රධාන දෝෂය",
     "clearCanvasMessage": "කැන්වසය පිරිසිදු කිරීමේ පණිවිඩය",
     "clearCanvasCaveat": "කැන්වසය පිරිසිදු කිරීමේ සීමාව",
-    "trackedToSentry": "Sentry වෙත ලුහුබඳින ලදි",
     "openIssueMessage": "නිකුතුව විවෘත කිරීමේ පණිවිඩය",
     "sceneContent": "දර්ශන අන්තර්ගතය"
   },
@@ -612,10 +610,6 @@
   },
   "welcomeScreen": {
     "app": {
-      "center_heading": "",
-      "center_heading_line2": "",
-      "center_heading_line3": "",
-      "center_heading_plus": "අයදුම් මධ්‍ය ශීර්ෂය Plus",
       "menuHint": "මෙනු ඉඟිය"
     },
     "defaults": {

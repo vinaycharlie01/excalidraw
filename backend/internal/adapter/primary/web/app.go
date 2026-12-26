@@ -1,18 +1,27 @@
 package web
 
 import (
+	"bytes"
+	"compress/gzip"
 	"io/fs"
 	"net/http"
 	"path"
 	"strings"
+	"sync"
 )
 
-// appRoutes are the addresses besides "/" that show the app. They are the
-// APP_ROUTES of frontend/excalidraw-app/app_routes.ts.
-var appRoutes = map[string]bool{"/excalidraw-plus-export": true}
+// compressed are the kinds of files that get smaller by it.
+var compressed = map[string]string{
+	".css":         "text/css; charset=utf-8",
+	".html":        "text/html; charset=utf-8",
+	".js":          "text/javascript; charset=utf-8",
+	".svg":         "image/svg+xml",
+	".webmanifest": "application/manifest+json",
+}
 
 // app serves the built React app with the caching each file allows.
 func app(files fs.FS) http.Handler {
+	var zipped sync.Map // by name; the files don't change while it runs
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet && r.Method != http.MethodHead {
 			w.Header().Set("Allow", "GET, HEAD")
@@ -20,32 +29,47 @@ func app(files fs.FS) http.Handler {
 			return
 		}
 		name := strings.TrimPrefix(path.Clean(r.URL.Path), "/")
-		if name == "" || appRoutes[r.URL.Path] {
+		if name == "" {
 			name = "index.html"
 		}
-		if info, err := fs.Stat(files, name); err != nil || info.IsDir() {
+		info, err := fs.Stat(files, name)
+		if err != nil || info.IsDir() {
 			http.NotFound(w, r)
 			return
 		}
-		cache := "no-cache" // ask every time whether it changed
-		if strings.HasSuffix(name, ".woff2") {
-			cache = forever
+		h := w.Header()
+		h.Set("Cache-Control", "no-cache") // ask every time whether it changed
+		if strings.HasPrefix(name, "assets/") || strings.HasSuffix(name, ".woff2") {
+			h.Set("Cache-Control", forever) // another version has another name
 		}
-		w.Header().Set("Cache-Control", cache)
-		if name == "index.html" {
-			// ServeFileFS would redirect to the folder
-			page, err := fs.ReadFile(files, name)
-			if err != nil {
-				http.NotFound(w, r)
-				return
-			}
-			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			_, _ = w.Write(page) //nolint:gosec // the built app, not input
+		kind, compress := compressed[path.Ext(name)]
+		if !compress {
+			http.ServeFileFS(w, r, files, name) //nolint:gosec // cleaned above, and fs.FS refuses to leave its root
 			return
 		}
-		if strings.HasSuffix(name, ".webmanifest") {
-			w.Header().Set("Content-Type", "application/manifest+json")
+		data, err := fs.ReadFile(files, name)
+		if err != nil {
+			http.NotFound(w, r)
+			return
 		}
-		http.ServeFileFS(w, r, files, name) //nolint:gosec // cleaned above, and fs.FS refuses to leave its root
+		h.Set("Content-Type", kind)
+		h.Set("Vary", "Accept-Encoding")
+		if strings.Contains(r.Header.Get("Accept-Encoding"), "gzip") {
+			small, ok := zipped.Load(name)
+			if !ok {
+				small, _ = zipped.LoadOrStore(name, zip(data))
+			}
+			data = small.([]byte) //nolint:forcetypeassert // nothing else is stored
+			h.Set("Content-Encoding", "gzip")
+		}
+		http.ServeContent(w, r, "", info.ModTime(), bytes.NewReader(data))
 	})
+}
+
+func zip(data []byte) []byte {
+	var b bytes.Buffer
+	z := gzip.NewWriter(&b)
+	_, _ = z.Write(data) // a buffer doesn't fail
+	_ = z.Close()
+	return b.Bytes()
 }

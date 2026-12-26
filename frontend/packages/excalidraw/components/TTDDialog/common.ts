@@ -10,7 +10,7 @@ import type {
 
 import { exportScene } from "../../scene/export";
 
-import { EditorLocalStorage } from "../../data/EditorLocalStorage";
+import { EditorStorage } from "../../data/EditorStorage";
 
 import { isModuleLoadError } from "./utils/mermaidError";
 
@@ -138,10 +138,7 @@ export const convertMermaidToExcalidraw = async ({
   }
 };
 export const saveMermaidDataToStorage = (mermaidDefinition: string) => {
-  EditorLocalStorage.set(
-    EDITOR_LS_KEYS.MERMAID_TO_EXCALIDRAW,
-    mermaidDefinition,
-  );
+  EditorStorage.set(EDITOR_LS_KEYS.MERMAID_TO_EXCALIDRAW, mermaidDefinition);
 };
 
 export const insertToEditor = ({

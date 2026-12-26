@@ -6,8 +6,7 @@ import { ports } from "../../../../ports";
 
 interface TopErrorBoundaryState {
   hasError: boolean;
-  sentryEventId: string;
-  localStorage: string;
+  drawing: string;
 }
 
 export class TopErrorBoundary extends React.Component<
@@ -16,19 +15,19 @@ export class TopErrorBoundary extends React.Component<
 > {
   state: TopErrorBoundaryState = {
     hasError: false,
-    sentryEventId: "",
-    localStorage: "",
+    drawing: "",
   };
 
   render() {
     return this.state.hasError ? this.errorSplash() : this.props.children;
   }
 
-  componentDidCatch(error: Error, errorInfo: any) {
-    const localStorage = ports().browser.dump();
-    const sentryEventId = ports().errors.report(error, errorInfo);
-
-    this.setState({ hasError: true, sentryEventId, localStorage });
+  componentDidCatch(error: Error) {
+    console.error(error);
+    this.setState({
+      hasError: true,
+      drawing: ports().workspace.drawing.dump(),
+    });
   }
 
   private selectTextArea(event: React.MouseEvent<HTMLTextAreaElement>) {
@@ -41,12 +40,12 @@ export class TopErrorBoundary extends React.Component<
   private async createGithubIssue() {
     let body = "";
     try {
-      const templateStrFn = (
+      const template = (
         await import(
           /* webpackChunkName: "bug-issue-template" */ "../bug-issue-template"
         )
       ).default;
-      body = encodeURIComponent(templateStrFn(this.state.sentryEventId));
+      body = encodeURIComponent(template);
     } catch (error: any) {
       console.error(error);
     }
@@ -75,9 +74,9 @@ export class TopErrorBoundary extends React.Component<
               i18nKey="errorSplash.clearCanvasMessage"
               button={(el) => (
                 <button
-                  onClick={() => {
+                  onClick={async () => {
                     try {
-                      ports().browser.clear();
+                      await ports().workspace.drawing.clear();
                       window.location.reload();
                     } catch (error: any) {
                       console.error(error);
@@ -101,11 +100,6 @@ export class TopErrorBoundary extends React.Component<
           </div>
           <div>
             <div className="ErrorSplash-paragraph">
-              {t("errorSplash.trackedToSentry", {
-                eventId: this.state.sentryEventId,
-              })}
-            </div>
-            <div className="ErrorSplash-paragraph">
               <Trans
                 i18nKey="errorSplash.openIssueMessage"
                 button={(el) => (
@@ -120,7 +114,7 @@ export class TopErrorBoundary extends React.Component<
                   rows={5}
                   onPointerDown={this.selectTextArea}
                   readOnly={true}
-                  value={this.state.localStorage}
+                  value={this.state.drawing}
                 />
               </div>
             </div>

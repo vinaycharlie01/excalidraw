@@ -11,6 +11,7 @@ import {
   isCustomFontFamily,
   WINDOWS_EMOJI_FALLBACK_FONT,
 } from "./constants";
+import { getEditorStorage } from "./editorStorage";
 
 import type { MaybePromise, ResolutionType } from "./utility-types";
 import type { FontString, UnsubscribeCallback, Zoom } from "./types";
@@ -1312,34 +1313,27 @@ export const getFeatureFlag = <F extends keyof FEATURE_FLAGS>(
   flag: F,
 ): FEATURE_FLAGS[F] => {
   if (!featureFlags) {
-    try {
-      const serializedFlags = localStorage.getItem(FEATURE_FLAGS_STORAGE_KEY);
-      if (serializedFlags) {
-        const flags = JSON.parse(serializedFlags);
-        featureFlags = flags ?? DEFAULT_FEATURE_FLAGS;
-      }
-    } catch {}
+    const stored = getEditorStorage().get(FEATURE_FLAGS_STORAGE_KEY);
+    featureFlags = {
+      ...DEFAULT_FEATURE_FLAGS,
+      ...(stored && JSON.parse(stored)),
+    };
   }
-
-  return (featureFlags || DEFAULT_FEATURE_FLAGS)[flag];
+  return featureFlags![flag];
 };
 
 export const setFeatureFlag = <F extends keyof FEATURE_FLAGS>(
   flag: F,
   value: FEATURE_FLAGS[F],
 ) => {
-  try {
-    featureFlags = {
-      ...(featureFlags || DEFAULT_FEATURE_FLAGS),
-      [flag]: value,
-    };
-    localStorage.setItem(
-      FEATURE_FLAGS_STORAGE_KEY,
-      JSON.stringify(featureFlags),
-    );
-  } catch (e) {
-    console.error("unable to set feature flag", e);
-  }
+  featureFlags = {
+    ...(featureFlags || DEFAULT_FEATURE_FLAGS),
+    [flag]: value,
+  };
+  getEditorStorage().set(
+    FEATURE_FLAGS_STORAGE_KEY,
+    JSON.stringify(featureFlags),
+  );
 };
 
 export const oneOf = <N extends string | number | symbol | null, H extends N>(

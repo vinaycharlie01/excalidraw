@@ -5,7 +5,6 @@ package-lock.json
 dist/
 public/workbox
 packages/excalidraw/types
-examples/**/public
 dev-dist
 coverage
 worktree-*/

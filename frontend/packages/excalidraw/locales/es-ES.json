@@ -297,8 +297,7 @@
     "resetLibrary": "Esto borrará tu biblioteca. ¿Estás seguro?",
     "removeItemsFromsLibrary": "¿Eliminar {{count}} elemento(s) de la biblioteca?",
     "invalidEncryptionKey": "La clave de cifrado debe tener 22 caracteres. La colaboración en vivo está deshabilitada.",
-    "collabOfflineWarning": "No hay conexión a internet disponible.\n¡No se guardarán los cambios!",
-    "localStorageQuotaExceeded": "Cuota de almacenamiento del navegador superada. Los cambios no se guardarán."
+    "collabOfflineWarning": "No hay conexión a internet disponible.\n¡No se guardarán los cambios!"
   },
   "errors": {
     "unsupportedFileType": "Tipo de archivo no admitido.",
@@ -426,7 +425,6 @@
     "headingMain": "Se encontró un error. Intente <button>recargando la página.</button>",
     "clearCanvasMessage": "Si la recarga no funciona, intente <button>limpiando el lienzo</button>.",
     "clearCanvasCaveat": " Esto provocará la pérdida de su trabajo ",
-    "trackedToSentry": "El error con el identificador {{eventId}} fue rastreado en nuestro sistema.",
     "openIssueMessage": "Fuimos muy cautelosos de no incluir la información de tu escena en el error. Si tu escena no es privada, por favor considera seguir nuestro <button>rastreador de errores.</button> Por favor, incluya la siguiente información copiándola y pegándola en el issue de GitHub.",
     "sceneContent": "Contenido de la escena:"
   },
@@ -612,10 +610,6 @@
   },
   "welcomeScreen": {
     "app": {
-      "center_heading": "Tus dibujos se guardan en el almacenamiento de tu navegador.",
-      "center_heading_line2": "El almacenamiento del navegador puede borrarse inesperadamente.",
-      "center_heading_line3": "Guarde su trabajo en un archivo con regularidad para evitar perderlo.",
-      "center_heading_plus": "¿Quieres ir a Excalidraw+?",
       "menuHint": "Exportar, preferencias, idiomas, ..."
     },
     "defaults": {

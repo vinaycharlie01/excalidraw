@@ -297,8 +297,7 @@
     "resetLibrary": "Detta kommer att rensa ditt bibliotek. Är du säker?",
     "removeItemsFromsLibrary": "Ta bort {{count}} objekt från biblioteket?",
     "invalidEncryptionKey": "Krypteringsnyckeln måste vara 22 tecken. Livesamarbetet är inaktiverat.",
-    "collabOfflineWarning": "Ingen internetanslutning tillgänglig.\nDina ändringar kommer inte att sparas!",
-    "localStorageQuotaExceeded": "Lagringskvoten för webbläsaren har överskridits. Ändringarna sparas inte."
+    "collabOfflineWarning": "Ingen internetanslutning tillgänglig.\nDina ändringar kommer inte att sparas!"
   },
   "errors": {
     "unsupportedFileType": "Filtypen stöds inte.",
@@ -426,7 +425,6 @@
     "headingMain": "Ett fel uppstod. Försök <button>med att läsa in sidan på nytt.</button>",
     "clearCanvasMessage": "Om omladdning inte fungerar, försök <button>rensa canvasen.</button>",
     "clearCanvasCaveat": " Detta kommer att leda till förlust av arbete ",
-    "trackedToSentry": "Felet med identifieraren {{eventId}} spårades på vårt system.",
     "openIssueMessage": "Vi var mycket försiktiga med att inte inkludera din skissinformation om felet. Om din skiss inte är privat, vänligen överväga att följa upp på vår <button>buggspårare.</button> Vänligen inkludera information nedan genom att kopiera och klistra in i GitHub-problemet.",
     "sceneContent": "Skissinnehåll:"
   },
@@ -612,10 +610,6 @@
   },
   "welcomeScreen": {
     "app": {
-      "center_heading": "Dina teckningar sparas i webbläsarens lagring.",
-      "center_heading_line2": "Webbläsarens lagringsutrymme kan rensas oväntat.",
-      "center_heading_line3": "Spara ditt arbete till en fil regelbundet för att undvika att förlora det.",
-      "center_heading_plus": "Ville du gå till Excalidraw+ istället?",
       "menuHint": "Exportera, inställningar, språk, ..."
     },
     "defaults": {

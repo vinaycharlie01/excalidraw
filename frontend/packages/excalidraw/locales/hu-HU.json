@@ -297,8 +297,7 @@
     "resetLibrary": "Ezzel törlöd a könyvtárát. biztos vagy ebben?",
     "removeItemsFromsLibrary": "{{count}} elemet törölsz a könyvtárból?",
     "invalidEncryptionKey": "A titkosítási kulcsnak 22 karakterből kell állnia. Az élő együttműködés le van tiltva.",
-    "collabOfflineWarning": "Nincs internetkapcsolat.\nA módosításaid nem lesznek mentve!",
-    "localStorageQuotaExceeded": "Betelt a böngésző tárhelye. A módosítások nem lesznek mentve."
+    "collabOfflineWarning": "Nincs internetkapcsolat.\nA módosításaid nem lesznek mentve!"
   },
   "errors": {
     "unsupportedFileType": "Nem támogatott fájltípus.",
@@ -426,7 +425,6 @@
     "headingMain": "Hiba történt. Próbáld <button>újratölteni az oldalt.</button>",
     "clearCanvasMessage": "Ha az újratöltés nem működik, próbáld <button>letörölni a vászont.</button>",
     "clearCanvasCaveat": " Ezzel az eddigi munka elveszik ",
-    "trackedToSentry": "A hibakód azonosítóval {{eventId}} nyomon van követve a rendszerünkben.",
     "openIssueMessage": "Vigyáztunk arra, hogy a jelenthez tartozó információ ne jelenjen meg a hibaüzenetben. Ha a jeleneted nem bizalmas, kérjük add hozzá a <button>hibakövető rendszerünkhöz.</button> Kérjük, másolja be az alábbi információkat a GitHub problémába.",
     "sceneContent": "Jelenet tartalma:"
   },
@@ -612,10 +610,6 @@
   },
   "welcomeScreen": {
     "app": {
-      "center_heading": "A rajzaid a böngésződ tárhelyén vannak mentve.",
-      "center_heading_line2": "A böngésző tárhelye váratlanul törlődhet.",
-      "center_heading_line3": "Rendszeresen mentsd fájlba a munkádat, hogy ne veszítsd el.",
-      "center_heading_plus": "Inkább az Excalidraw+ oldalra szerettél volna menni?",
       "menuHint": "Exportálás, beállítások, nyelvek, ..."
     },
     "defaults": {

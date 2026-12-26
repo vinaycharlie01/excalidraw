@@ -1,3 +1,5 @@
+import { getEditorStorage } from "./editorStorage";
+
 export type StylesPanelMode = "compact" | "full" | "mobile";
 
 export type EditorInterface = Readonly<{
@@ -192,32 +194,15 @@ export const createUserAgentDescriptor = (
 };
 
 export const loadDesktopUIModePreference = () => {
-  if (typeof window === "undefined") {
-    return null;
-  }
-
-  try {
-    const stored = window.localStorage.getItem(DESKTOP_UI_MODE_STORAGE_KEY);
-    if (stored === "compact" || stored === "full") {
-      return stored as EditorInterface["desktopUIMode"];
-    }
-  } catch (error) {
-    // ignore storage access issues (e.g., Safari private mode)
-  }
-
-  return null;
+  const stored = getEditorStorage().get(DESKTOP_UI_MODE_STORAGE_KEY);
+  const mode = stored && JSON.parse(stored);
+  return mode === "compact" || mode === "full"
+    ? (mode as EditorInterface["desktopUIMode"])
+    : null;
 };
 
-const persistDesktopUIMode = (mode: EditorInterface["desktopUIMode"]) => {
-  if (typeof window === "undefined") {
-    return;
-  }
-  try {
-    window.localStorage.setItem(DESKTOP_UI_MODE_STORAGE_KEY, mode);
-  } catch (error) {
-    // ignore storage access issues (e.g., Safari private mode)
-  }
-};
+const persistDesktopUIMode = (mode: EditorInterface["desktopUIMode"]) =>
+  getEditorStorage().set(DESKTOP_UI_MODE_STORAGE_KEY, JSON.stringify(mode));
 
 export const setDesktopUIMode = (mode: EditorInterface["desktopUIMode"]) => {
   if (mode !== "compact" && mode !== "full") {

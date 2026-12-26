@@ -10,7 +10,7 @@ const getDarkThemeMediaQuery = (): MediaQueryList | undefined =>
 
 export const useHandleAppTheme = () => {
   const [appTheme, setAppTheme] = useState<Theme | "system">(
-    () => ports().browser.loadTheme() || THEME.LIGHT,
+    () => ports().workspace.settings.get("theme") || THEME.LIGHT,
   );
   const [editorTheme, setEditorTheme] = useState<Theme>(THEME.LIGHT);
 
@@ -31,7 +31,7 @@ export const useHandleAppTheme = () => {
   }, [appTheme]);
 
   useLayoutEffect(() => {
-    ports().browser.saveTheme(appTheme);
+    ports().workspace.settings.set("theme", appTheme);
 
     if (appTheme === "system") {
       setEditorTheme(
@@ -41,6 +41,14 @@ export const useHandleAppTheme = () => {
       setEditorTheme(appTheme);
     }
   }, [appTheme]);
+
+  useLayoutEffect(() => {
+    // the page behind the editor
+    document.documentElement.classList.toggle(
+      "dark",
+      editorTheme === THEME.DARK,
+    );
+  }, [editorTheme]);
 
   return { editorTheme, appTheme, setAppTheme };
 };

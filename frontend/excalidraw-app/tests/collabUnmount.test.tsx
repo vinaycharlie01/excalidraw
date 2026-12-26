@@ -3,9 +3,10 @@ import { API } from "@excalidraw/excalidraw/tests/helpers/api";
 import { act, render, waitFor } from "@excalidraw/excalidraw/tests/test-utils";
 import { vi } from "vitest";
 
-import "../composition";
 import ExcalidrawApp from "../adapters/primary/ui/App";
 import { INITIAL_SCENE_UPDATE_TIMEOUT } from "../domain/constants";
+
+import "./ports";
 
 const mocks = vi.hoisted(() => {
   const handlers = new Map<string, Set<(...args: any[]) => void>>();

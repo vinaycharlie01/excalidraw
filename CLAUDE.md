@@ -2,11 +2,11 @@
 
 Excalidraw with a Go backend. Both halves are hexagonal: dependencies point inwards, and adapters are only wired in the composition roots.
 
-| Folder                     | Holds                                                                                                  | Read first           |
-| -------------------------- | ------------------------------------------------------------------------------------------------------ | -------------------- |
-| `backend/`                 | Go module: `internal/{domain,port,service,adapter}`, wired in `cmd/*`                                  | `backend/README.md`  |
-| `frontend/excalidraw-app/` | The web app: `domain`, `ports`, `application`, `adapters`, wired in `composition.ts`                   | `frontend/README.md` |
-| `frontend/packages/`       | The editor library, layered as upstream: `common`, `math`, `element`, `history`, `utils`, `excalidraw` | `frontend/AGENTS.md` |
+| Folder | Holds | Read first |
+| --- | --- | --- |
+| `backend/` | Go module: `internal/{domain,port,service,adapter}`, wired in `cmd/*` | `backend/README.md` |
+| `frontend/excalidraw-app/` | The web app: `domain`, `ports`, `application`, `adapters`, wired in `composition.ts` | `frontend/README.md` |
+| `frontend/packages/` | The editor library, layered as upstream: `common`, `math`, `element`, `history`, `utils`, `excalidraw` | `frontend/AGENTS.md` |
 
 ## Commands
 
@@ -22,9 +22,9 @@ cd frontend && pnpm test:update  # its tests, with snapshot updates; run before 
 
 ## Conventions
 
-- Services (HTTP, sockets, databases, the browser's storage) are used by secondary adapters only. ESLint enforces it in the app.
+- Services (HTTP, sockets, databases, files) are used by secondary adapters only. ESLint enforces it in the app.
+- The frontend stores nothing in the browser. What it keeps goes through the port `workspace` to the backend.
 - Go tests are table-driven and use the standard library. SQL goes in `queries/*.sql` for sqlc, and table changes in a new migration.
-- A route of the app is in `frontend/excalidraw-app/domain/routes.ts` and in `backend/internal/adapter/primary/web/app.go`.
 - After changing fonts run `task fonts`; after changing drawing code in `frontend/packages` run `task oracle`.
 
 ### Packages

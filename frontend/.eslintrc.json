@@ -161,7 +161,7 @@
             ],
             "patterns": [
               {
-                "group": ["idb-keyval", "socket.io-client", "@sentry/*", "i18next-browser-languagedetector"],
+                "group": ["socket.io-client"],
                 "message": "Only adapters/secondary may use it: go through a port (excalidraw-app/ports)."
               }
             ]
@@ -172,14 +172,19 @@
           {
             "name": "fetch",
             "message": "Only adapters/secondary may use it: go through a port (excalidraw-app/ports)."
-          },
+          }
+        ]
+      }
+    },
+    {
+      "files": ["excalidraw-app/**/*.{ts,tsx}", "packages/**/*.{ts,tsx}"],
+      "excludedFiles": ["**/tests/**", "**/*.test.*"],
+      "rules": {
+        "no-restricted-syntax": [
+          "error",
           {
-            "name": "localStorage",
-            "message": "Only adapters/secondary may use it: go through a port (excalidraw-app/ports)."
-          },
-          {
-            "name": "indexedDB",
-            "message": "Only adapters/secondary may use it: go through a port (excalidraw-app/ports)."
+            "selector": "Identifier[name=/^(localStorage|sessionStorage|indexedDB)$/]",
+            "message": "Nothing is stored in the browser: use the workspace (excalidraw-app/ports), or getEditorStorage() in the editor."
           }
         ]
       }

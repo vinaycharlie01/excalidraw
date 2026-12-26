@@ -2,16 +2,14 @@
  * What the app needs from the outside. The interfaces are implemented in
  * `adapters/secondary`, and `composition.ts` picks the implementations.
  *
- * Whatever goes to a server is encrypted before it gets here.
+ * What is shared, by link or in a room, is encrypted before it gets here. The
+ * workspace isn't.
  */
 import type {
   TTDPersistenceAdapter,
   TTTDDialog,
 } from "@excalidraw/excalidraw/components/TTDDialog/types";
-import type {
-  LibraryMigrationAdapter,
-  LibraryPersistenceAdapter,
-} from "@excalidraw/excalidraw/data/library";
+import type { LibraryPersistenceAdapter } from "@excalidraw/excalidraw/data/library";
 import type {
   ExcalidrawElement,
   FileId,
@@ -102,67 +100,67 @@ export interface AI {
   textToDiagram: TTTDDialog.onTextSubmit;
 }
 
-export interface ErrorReporter {
-  /** @returns an id to refer to the report by */
-  report(error: Error, info: Record<string, unknown>): string;
-}
-
-// the browser
+// what the server keeps for this browser
 // -----------------------------------------------------------------------------
 
-/** What other tabs of the app may have changed. */
-export type SharedState = "drawing" | "files";
+export type Drawing = {
+  elements: readonly ExcalidrawElement[];
+  appState: AppState | null;
+};
 
-/** What is kept on this device. */
-export interface BrowserStorage {
-  loadDrawing(): {
-    elements: ExcalidrawElement[];
-    appState: AppState | null;
+export type Settings = {
+  username: string;
+  theme: Theme | "system";
+  language: string;
+  debug: boolean;
+  /** what the editor remembers, by its keys */
+  editor: Record<string, string>;
+};
+
+export interface Workspace {
+  /** Loads the settings. To be called once, before the app renders. */
+  open(): Promise<void>;
+
+  settings: {
+    get<Name extends keyof Settings>(name: Name): Settings[Name] | null;
+    /** saves it in a moment */
+    set<Name extends keyof Settings>(name: Name, value: Settings[Name]): void;
+    /** saves it now */
+    flush(): void;
   };
-  saveDrawing(
-    elements: readonly ExcalidrawElement[],
-    appState: Partial<AppState>,
-  ): "saved" | "full" | "failed";
-  /** as it's stored */
-  loadRawDrawing(): { elements: string | null; appState: string | null };
-  /** in characters */
-  getSizes(): { scene: number; total: number };
 
-  /** whether another tab saved something newer than what is in this one */
-  isNewer(state: SharedState): boolean;
-  markSaved(state: SharedState): void;
-  /** makes this tab ignore what other ones saved until now */
-  resetVersions(): void;
+  drawing: {
+    load(): Promise<Drawing>;
+    /** `null` if this tab has the latest one. Loads the settings, too. */
+    loadNewer(): Promise<Drawing | null>;
+    /**
+     * It's a conflict if another tab saved something that this one didn't load
+     * yet. Nothing is saved then.
+     */
+    save(
+      elements: readonly ExcalidrawElement[],
+      appState: Partial<AppState>,
+    ): Promise<"saved" | "conflict">;
+    /** The next `save` replaces whatever other tabs saved. */
+    overwrite(): void;
+    /** whether something is being saved that closing the page would stop */
+    isSendingLarge(): boolean;
+    /** as it was last saved */
+    dump(): string;
+    clear(): Promise<void>;
+  };
 
-  loadUsername(): string | null;
-  saveUsername(username: string): void;
-  loadTheme(): Theme | "system" | null;
-  saveTheme(theme: Theme | "system"): void;
-  loadLanguage(): string | undefined;
-  saveLanguage(langCode: string): void;
-  loadDebugState(): { enabled: boolean };
-  saveDebugState(debug: { enabled: boolean }): void;
-
-  /** all of it but the images, the library and the chats, as JSON */
-  dump(): string;
-  clear(): void;
-
-  files: {
-    get(ids: readonly FileId[]): Promise<(BinaryFileData | undefined)[]>;
-    getAll(): Promise<[FileId, BinaryFileData][]>;
-    set(files: [FileId, BinaryFileData][]): Promise<void>;
-    delete(id: FileId): Promise<void>;
+  images: {
+    load(id: FileId): Promise<BinaryFileData | null>;
+    save(image: BinaryFileData): Promise<void>;
   };
   library: LibraryPersistenceAdapter;
-  legacyLibrary: LibraryMigrationAdapter;
   chats: TTDPersistenceAdapter;
 }
 
 /** Files of the web. */
 export interface Downloads {
   get(url: string): Promise<Blob>;
-  /** makes Mermaid diagrams work offline from now on */
-  cacheMermaid(): void;
 }
 
 // -----------------------------------------------------------------------------
@@ -173,8 +171,7 @@ export interface Ports {
   files: FileStorage;
   sharedDrawings: SharedDrawings;
   ai: AI;
-  errors: ErrorReporter;
-  browser: BrowserStorage;
+  workspace: Workspace;
   downloads: Downloads;
 }
 

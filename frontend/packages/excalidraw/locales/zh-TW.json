@@ -297,8 +297,7 @@
     "resetLibrary": "這會清除您的資料庫，是否確定？",
     "removeItemsFromsLibrary": "從資料庫刪除 {{count}} 項？",
     "invalidEncryptionKey": "加密鍵必須為22字元。即時協作已停用。",
-    "collabOfflineWarning": "沒有可用的網路連線。\n變更無法儲存！",
-    "localStorageQuotaExceeded": "瀏覽器儲存空間已滿。變更將不會被儲存。"
+    "collabOfflineWarning": "沒有可用的網路連線。\n變更無法儲存！"
   },
   "errors": {
     "unsupportedFileType": "不支援的檔案類型。",
@@ -426,7 +425,6 @@
     "headingMain": "發生錯誤，嘗試<button>重新載入頁面。</button>",
     "clearCanvasMessage": "若重新載入仍無法解決問題，嘗試<button>清除 canvas。</button>",
     "clearCanvasCaveat": "此動作將造成目前的作品被移除。",
-    "trackedToSentry": "此錯誤與其識別碼{{eventId}}將由系統記錄。",
     "openIssueMessage": "我們將謹慎處理，你的作品內容不會被包含在錯誤報告中。若你的作品不需保持私密，請考慮使用我們的<button>bug tracker。</button>請將下列資訊複製貼上至 GitHub issue 中。",
     "sceneContent": "作品內容："
   },
@@ -612,10 +610,6 @@
   },
   "welcomeScreen": {
     "app": {
-      "center_heading": "你的繪圖已儲存在瀏覽器的儲存空間中。",
-      "center_heading_line2": "瀏覽器儲存空間可能會意外地被清除。",
-      "center_heading_line3": "請定期將作品儲存為檔案，以避免遺失。",
-      "center_heading_plus": "您是否是要前往 Excalidraw+ ？",
       "menuHint": "輸出、偏好設定、語言..."
     },
     "defaults": {

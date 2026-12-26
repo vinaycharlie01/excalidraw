@@ -1,13 +1,17 @@
 import { Footer } from "@excalidraw/excalidraw/index";
 import React from "react";
 
-import { isExcalidrawPlusSignedUser } from "../plusUser";
-
 import { DebugFooter, isVisualDebuggerEnabled } from "./DebugCanvas";
 import { EncryptedIcon } from "./EncryptedIcon";
 
 export const AppFooter = React.memo(
-  ({ onChange }: { onChange: () => void }) => {
+  ({
+    onChange,
+    isCollaborating,
+  }: {
+    onChange: () => void;
+    isCollaborating: boolean;
+  }) => {
     return (
       <Footer>
         <div
@@ -18,7 +22,7 @@ export const AppFooter = React.memo(
           }}
         >
           {isVisualDebuggerEnabled() && <DebugFooter onChange={onChange} />}
-          {!isExcalidrawPlusSignedUser && <EncryptedIcon />}
+          {isCollaborating && <EncryptedIcon />}
         </div>
       </Footer>
     );

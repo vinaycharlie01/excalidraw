@@ -297,8 +297,7 @@
     "resetLibrary": "פעולה זו תנקה את כל הספריה שלך. אתה בטוח?",
     "removeItemsFromsLibrary": "מחק {{count}} פריט(ים) מהספריה?",
     "invalidEncryptionKey": "מפתח ההצפנה חייב להיות בן 22 תוים. השיתוף החי מנוטרל.",
-    "collabOfflineWarning": "אין חיבור זמין לאינטרנט.\nהשינויים שלך לא ישמרו!",
-    "localStorageQuotaExceeded": "הגעת למכסת השימוש בזיכרון הדפדפן. השינויים לא יישמרו."
+    "collabOfflineWarning": "אין חיבור זמין לאינטרנט.\nהשינויים שלך לא ישמרו!"
   },
   "errors": {
     "unsupportedFileType": "סוג הקובץ אינו נתמך.",
@@ -426,7 +425,6 @@
     "headingMain": "התעוררה איזו שגיאה. נא לנסות <button>לרענן את העמוד</button>.",
     "clearCanvasMessage": "אם טעינה מחדש לא עובדת, נסה ",
     "clearCanvasCaveat": " זה יגרום לאובדן העבודה ",
-    "trackedToSentry": "השגיאה עם המזהה {{eventId}} במעקב במערכת שלך.",
     "openIssueMessage": "אנו נזהרים מאוד לא להכניס מידע על הסצנה שלך בתוך דיווח התקלה. אם הסצנה אינה פרטית, אנא שקלו לשלוח אותה ל<button>מעקב השגיאות שלנו</button>. אנא הוסיפו בתחתית הבאג מידע על ידי העתקה והדבקה לתוך הסוגיה ב-GitHub.",
     "sceneContent": "תוכן הקנבאס:"
   },
@@ -612,10 +610,6 @@
   },
   "welcomeScreen": {
     "app": {
-      "center_heading": "השרטוטים שלך נשמרים באחסון הדפדפן שלך.",
-      "center_heading_line2": "זיכרון הדפדפן יכול להתנקות באופן לא צפוי.",
-      "center_heading_line3": "כדאי לשמור את העבודה שלך תדיר בתור קובץ בשביל שהיא לא תיאבד.",
-      "center_heading_plus": "אתה רוצה ללכת אל Excalidraw+‎ במקום?",
       "menuHint": "ייצוא, העדפות, שפות, ..."
     },
     "defaults": {

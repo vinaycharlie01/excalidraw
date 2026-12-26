@@ -83,7 +83,7 @@ import {
   updateStaleImageStatuses,
 } from "../FileManager";
 import { FileStatusStore } from "../fileStatusStore";
-import { LocalData } from "../LocalData";
+import { Autosave } from "../Autosave";
 import {
   isRoomSceneSaved,
   loadFiles,
@@ -174,7 +174,7 @@ class Collab extends PureComponent<CollabProps, CollabState> {
     this.state = {
       errorMessage: null,
       dialogNotifiedErrors: {},
-      username: ports().browser.loadUsername() || "",
+      username: ports().workspace.settings.get("username") || "",
       activeRoomLink: null,
     };
     this.portal = new Portal(this);
@@ -434,17 +434,16 @@ class Collab extends PureComponent<CollabProps, CollabState> {
     }
 
     if (!keepRemoteState) {
-      LocalData.fileStorage.reset();
+      Autosave.images.reset();
       this.destroySocketClient();
     } else if (window.confirm(t("alerts.collabStopOverridePrompt"))) {
-      // hack to ensure that we prefer we disregard any new browser state
-      // that could have been saved in other tabs while we were collaborating
-      ports().browser.resetVersions();
+      // also what other tabs saved while this one was collaborating
+      ports().workspace.drawing.overwrite();
 
       window.history.pushState({}, APP_NAME, window.location.origin);
       this.destroySocketClient();
 
-      LocalData.fileStorage.reset();
+      Autosave.images.reset();
 
       const elements = this.excalidrawAPI
         .getSceneElementsIncludingDeleted()
@@ -476,7 +475,7 @@ class Collab extends PureComponent<CollabProps, CollabState> {
       this.excalidrawAPI.updateScene({
         collaborators: this.collaborators,
       });
-      LocalData.resumeSave("collaboration");
+      Autosave.resume();
     }
   };
 
@@ -643,7 +642,7 @@ class Collab extends PureComponent<CollabProps, CollabState> {
     >();
 
     this.setIsCollaborating(true);
-    LocalData.pauseSave("collaboration");
+    Autosave.pause();
 
     const connect = await ports().roomServer.prepare();
 
@@ -1389,7 +1388,7 @@ class Collab extends PureComponent<CollabProps, CollabState> {
 
   setUsername = (username: string) => {
     this.setState({ username });
-    ports().browser.saveUsername(username);
+    ports().workspace.settings.set("username", username);
 
     // keep our own collaborator entry in sync
     const socketId = this.portal.socket?.id as SocketId | undefined;

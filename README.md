@@ -54,10 +54,9 @@ The Excalidraw editor (npm package) supports:
 
 The app hosted at [excalidraw.com](https://excalidraw.com) is a minimal showcase of what you can build with Excalidraw. Its [source code](frontend/excalidraw-app) is part of this repository as well, and the app features:
 
-- 📡 **PWA support**: works offline.
 - 🤼 **Real-time collaboration**: draw together in the same scene.
-- 🔒 **End-to-end encryption**: the server can't read what you draw.
-- 💾 **Local-first**: autosaves to the browser.
+- 🔒 **End-to-end encryption**: the server can't read shared links and live sessions.
+- 💾 **Autosave**: your own drawing is kept on the server, not in the browser.
 - 🔗 **Shareable links**: export to a read-only link you can share with others.
 - ✨ **Generative AI**: text to diagram and wireframe to code.
 

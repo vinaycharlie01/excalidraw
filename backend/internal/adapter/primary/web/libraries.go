@@ -81,11 +81,7 @@ func (s *server) appAddress(r *http.Request, referrer string) *url.URL {
 		(u.Host == r.Host || slices.Contains(s.Origins, u.Scheme+"://"+u.Host)) {
 		return &url.URL{Scheme: u.Scheme, Host: u.Host, Path: u.Path}
 	}
-	scheme := "http"
-	if r.TLS != nil || r.Header.Get("X-Forwarded-Proto") == "https" {
-		scheme = "https"
-	}
-	return &url.URL{Scheme: scheme, Host: r.Host, Path: "/"}
+	return &url.URL{Scheme: scheme(r), Host: r.Host, Path: "/"}
 }
 
 func (s *server) libraryFile(w http.ResponseWriter, r *http.Request) {

@@ -1,21 +1,36 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { registerSW } from "virtual:pwa-register";
+import { setEditorStorage } from "@excalidraw/common";
 
 // first: the app expects its ports to be there
 import "./composition";
 
 import ExcalidrawApp from "./adapters/primary/ui/App";
+import { ports } from "./ports";
 
-// the entry's JavaScript and CSS loaded and ran (`scripts/stats/perf.mjs`)
-performance.mark("excalidraw:app-start");
-
-window.__EXCALIDRAW_SHA__ = import.meta.env.VITE_APP_GIT_SHA;
 const rootElement = document.getElementById("root")!;
 const root = createRoot(rootElement);
-registerSW();
-root.render(
-  <StrictMode>
-    <ExcalidrawApp />
-  </StrictMode>,
-);
+
+const { settings, open } = ports().workspace;
+
+setEditorStorage({
+  get: (key) => settings.get("editor")?.[key] ?? null,
+  set: (key, value) => {
+    const { [key]: _, ...others } = settings.get("editor") ?? {};
+    settings.set(
+      "editor",
+      value === null ? others : { ...others, [key]: value },
+    );
+  },
+});
+
+open()
+  // the app says so when it can't save
+  .catch(console.warn)
+  .then(() =>
+    root.render(
+      <StrictMode>
+        <ExcalidrawApp />
+      </StrictMode>,
+    ),
+  );

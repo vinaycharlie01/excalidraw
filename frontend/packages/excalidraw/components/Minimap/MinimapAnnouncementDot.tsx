@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 
 import { EDITOR_LS_KEYS } from "@excalidraw/common";
 
-import { EditorLocalStorage } from "../../data/EditorLocalStorage";
+import { EditorStorage } from "../../data/EditorStorage";
 import { useAppStateValue } from "../../hooks/useAppStateValue";
 
 import type { AppClassProperties } from "../../types";
@@ -34,7 +34,7 @@ export const MinimapAnnouncementDot = ({
   const [isDismissed, setIsDismissed] = useState(
     () =>
       Date.now() >= ANNOUNCEMENT_END ||
-      EditorLocalStorage.has(EDITOR_LS_KEYS.MINIMAP_ANNOUNCEMENT_DISMISSED),
+      EditorStorage.has(EDITOR_LS_KEYS.MINIMAP_ANNOUNCEMENT_DISMISSED),
   );
 
   // decided once, when the initial load is over (the toggle may be mounted
@@ -46,10 +46,7 @@ export const MinimapAnnouncementDot = ({
   // dismissed for good once the minimap is opened, whichever way
   useEffect(() => {
     if (minimapEnabled && !isDismissed) {
-      EditorLocalStorage.set(
-        EDITOR_LS_KEYS.MINIMAP_ANNOUNCEMENT_DISMISSED,
-        true,
-      );
+      EditorStorage.set(EDITOR_LS_KEYS.MINIMAP_ANNOUNCEMENT_DISMISSED, true);
       setIsDismissed(true);
     }
   }, [minimapEnabled, isDismissed]);

@@ -297,8 +297,7 @@
     "resetLibrary": "",
     "removeItemsFromsLibrary": "",
     "invalidEncryptionKey": "",
-    "collabOfflineWarning": "",
-    "localStorageQuotaExceeded": ""
+    "collabOfflineWarning": ""
   },
   "errors": {
     "unsupportedFileType": "",
@@ -426,7 +425,6 @@
     "headingMain": "",
     "clearCanvasMessage": "",
     "clearCanvasCaveat": "",
-    "trackedToSentry": "",
     "openIssueMessage": "",
     "sceneContent": ""
   },
@@ -612,10 +610,6 @@
   },
   "welcomeScreen": {
     "app": {
-      "center_heading": "",
-      "center_heading_line2": "",
-      "center_heading_line3": "",
-      "center_heading_plus": "",
       "menuHint": "Eksportlaw, sazlawlar, tiller, ..."
     },
     "defaults": {

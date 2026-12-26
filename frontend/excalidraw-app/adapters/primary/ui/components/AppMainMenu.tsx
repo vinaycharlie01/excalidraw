@@ -12,7 +12,6 @@ import { isDevEnv } from "@excalidraw/common";
 import type { Theme } from "@excalidraw/element/types";
 
 import { LanguageList } from "../language/LanguageList";
-import { isExcalidrawPlusSignedUser } from "../plusUser";
 
 import { ports } from "../../../../ports";
 
@@ -53,12 +52,12 @@ export const AppMainMenu: React.FC<{
       <MainMenu.DefaultItems.Socials />
       <MainMenu.ItemLink
         icon={loginIcon}
-        href={`${import.meta.env.VITE_APP_PLUS_APP}${
-          isExcalidrawPlusSignedUser ? "" : "/sign-up"
-        }?utm_source=signin&utm_medium=app&utm_content=hamburger`}
+        href={`${
+          import.meta.env.VITE_APP_PLUS_APP
+        }/sign-up?utm_source=signin&utm_medium=app&utm_content=hamburger`}
         className="highlighted"
       >
-        {isExcalidrawPlusSignedUser ? t("labels.signIn") : t("labels.signUp")}
+        {t("labels.signUp")}
       </MainMenu.ItemLink>
       {isDevEnv() && (
         <MainMenu.Item
@@ -66,10 +65,10 @@ export const AppMainMenu: React.FC<{
           onSelect={() => {
             if (window.visualDebug) {
               delete window.visualDebug;
-              ports().browser.saveDebugState({ enabled: false });
+              ports().workspace.settings.set("debug", false);
             } else {
               window.visualDebug = { data: [] };
-              ports().browser.saveDebugState({ enabled: true });
+              ports().workspace.settings.set("debug", true);
             }
             props?.refresh();
           }}

@@ -86,8 +86,6 @@ vi.mock("@excalidraw/common", async (importOriginal) => {
 // mock for pep.js not working with setPointerCapture()
 HTMLElement.prototype.setPointerCapture = vi.fn();
 
-require("fake-indexeddb/auto");
-
 polyfill();
 
 Object.defineProperty(window, "matchMedia", {

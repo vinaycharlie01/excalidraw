@@ -297,8 +297,7 @@
     "resetLibrary": "Dette rydder dit bibliotek. Er du sikker?",
     "removeItemsFromsLibrary": "Vil du slette {{count}} element(er) fra biblioteket?",
     "invalidEncryptionKey": "Krypteringsnøglen skal være på 22 tegn. Livesamarbejde er slået fra.",
-    "collabOfflineWarning": "Der er ingen internetforbindelse.\nDine ændringer bliver ikke gemt!",
-    "localStorageQuotaExceeded": "Browserens lagerkvote er opbrugt. Ændringer bliver ikke gemt."
+    "collabOfflineWarning": "Der er ingen internetforbindelse.\nDine ændringer bliver ikke gemt!"
   },
   "errors": {
     "unsupportedFileType": "Filtypen understøttes ikke.",
@@ -426,7 +425,6 @@
     "headingMain": "Der opstod en fejl. Prøv at <button>genindlæse siden</button>.",
     "clearCanvasMessage": "Hvis det ikke hjælper at genindlæse, så prøv at <button>rydde lærredet</button>.",
     "clearCanvasCaveat": " Det betyder, at du mister dit arbejde ",
-    "trackedToSentry": "Fejlen med id {{eventId}} er registreret i vores system.",
     "openIssueMessage": "Vi har sørget for ikke at tage oplysninger om din scene med i fejlrapporten. Hvis din scene ikke er privat, kan du overveje at følge op i vores <button>fejlsporing</button>. Kopiér oplysningerne nedenfor, og indsæt dem i GitHub-issuet.",
     "sceneContent": "Scenens indhold:"
   },
@@ -612,10 +610,6 @@
   },
   "welcomeScreen": {
     "app": {
-      "center_heading": "Dine tegninger gemmes i browserens lager.",
-      "center_heading_line2": "Browserens lager kan blive ryddet uventet.",
-      "center_heading_line3": "Gem dit arbejde i en fil med jævne mellemrum, så du ikke mister det.",
-      "center_heading_plus": "Ville du hellere gå til Excalidraw+?",
       "menuHint": "Eksport, indstillinger, sprog ..."
     },
     "defaults": {

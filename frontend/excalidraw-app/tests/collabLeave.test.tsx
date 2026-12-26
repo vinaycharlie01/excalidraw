@@ -6,9 +6,10 @@ import { vi } from "vitest";
 
 import type { SocketId } from "@excalidraw/excalidraw/types";
 
-import "../composition";
 import ExcalidrawApp from "../adapters/primary/ui/App";
 import { WS_EVENTS, WS_SUBTYPES } from "../domain/constants";
+
+import "./ports";
 
 const { h } = window;
 

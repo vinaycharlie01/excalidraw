@@ -71,7 +71,7 @@ func newClientWithAI(t *testing.T, ai port.AI) (client, *fakeExporter, port.Libr
 	x := &fakeExporter{}
 	libraries := service.NewLibraries(blobs, time.Now)
 	h, err := New(Config{
-		Storage: service.NewStorage(blobs), Exporter: x, Libraries: libraries, AI: ai, Relay: http.NotFoundHandler(),
+		Storage: service.NewStorage(blobs), Workspaces: service.NewWorkspaces(blobs), Exporter: x, Libraries: libraries, AI: ai, Relay: http.NotFoundHandler(),
 		App: fstest.MapFS{
 			"index.html":    {Data: []byte("the app")},
 			"assets/a.js":   {Data: []byte("script")},
@@ -189,8 +189,7 @@ func TestApp(t *testing.T) {
 	for _, r := range []struct{ url, want, cache string }{
 		{"/", "the app", "no-cache"},
 		{"/index.html", "the app", "no-cache"},
-		{"/excalidraw-plus-export", "the app", "no-cache"},
-		{"/assets/a.js", "script", "no-cache"},
+		{"/assets/a.js", "script", forever},
 		{"/fonts/f.woff2", "font", forever},
 	} {
 		t.Run(r.url, func(t *testing.T) {

@@ -12,7 +12,7 @@ import type { NonDeletedExcalidrawElement } from "@excalidraw/element/types";
 
 import { useApp } from "../App.context";
 import { ArrowRightIcon } from "../icons";
-import { EditorLocalStorage } from "../../data/EditorLocalStorage";
+import { EditorStorage } from "../../data/EditorStorage";
 import { t } from "../../i18n";
 import Trans from "../Trans";
 
@@ -89,7 +89,7 @@ const MermaidToExcalidraw = ({
 }) => {
   const [text, setText] = useState(
     () =>
-      EditorLocalStorage.get<string>(EDITOR_LS_KEYS.MERMAID_TO_EXCALIDRAW) ||
+      EditorStorage.get<string>(EDITOR_LS_KEYS.MERMAID_TO_EXCALIDRAW) ||
       MERMAID_EXAMPLE,
   );
   const deferredText = useDeferredValue(text);

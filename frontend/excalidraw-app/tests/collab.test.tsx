@@ -14,8 +14,9 @@ import {
   type EphemeralIncrement,
 } from "@excalidraw/history";
 
-import "../composition";
 import ExcalidrawApp from "../adapters/primary/ui/App";
+
+import "./ports";
 
 const { h } = window;
 

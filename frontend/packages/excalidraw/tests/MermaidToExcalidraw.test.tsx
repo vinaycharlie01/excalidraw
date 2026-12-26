@@ -1,6 +1,7 @@
 import { expect, onTestFinished, vi } from "vitest";
 
 import * as MermaidToExcalidrawLib from "@excalidraw/mermaid-to-excalidraw";
+import { createMemoryStorage, setEditorStorage } from "@excalidraw/common";
 import { pointFrom } from "@excalidraw/math";
 
 import type { LocalPoint } from "@excalidraw/math";
@@ -117,7 +118,7 @@ const normalizeDialogSnapshot = (dialog: Element) => {
 describe("Test <MermaidToExcalidraw/>", () => {
   beforeEach(async () => {
     // the dialog restores the last definition from storage
-    localStorage.clear();
+    setEditorStorage(createMemoryStorage());
     await render(
       <Excalidraw
         initialData={{

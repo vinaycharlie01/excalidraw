@@ -10,7 +10,7 @@ import {
   getExportSource,
 } from "@excalidraw/common";
 
-import { EditorLocalStorage } from "../data/EditorLocalStorage";
+import { EditorStorage } from "../data/EditorStorage";
 import { canvasToBlob, resizeImageFile } from "../data/blob";
 import { t } from "../i18n";
 import { exportScene } from "../scene/export";
@@ -246,7 +246,7 @@ const PublishLibrary = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    const data = EditorLocalStorage.get<PublishLibraryDataParams>(
+    const data = EditorStorage.get<PublishLibraryDataParams>(
       EDITOR_LS_KEYS.PUBLISH_LIBRARY,
     );
     if (data) {
@@ -324,7 +324,7 @@ const PublishLibrary = ({
           if (response.ok) {
             return response.json().then(({ url }) => {
               // flush data from local storage
-              EditorLocalStorage.delete(EDITOR_LS_KEYS.PUBLISH_LIBRARY);
+              EditorStorage.delete(EDITOR_LS_KEYS.PUBLISH_LIBRARY);
               onSuccess({
                 url,
                 authorName: libraryData.authorName,
@@ -380,7 +380,7 @@ const PublishLibrary = ({
 
   const onDialogClose = useCallback(() => {
     updateItemsInStorage(clonedLibItems);
-    EditorLocalStorage.set(EDITOR_LS_KEYS.PUBLISH_LIBRARY, libraryData);
+    EditorStorage.set(EDITOR_LS_KEYS.PUBLISH_LIBRARY, libraryData);
     onClose();
   }, [clonedLibItems, onClose, updateItemsInStorage, libraryData]);
 

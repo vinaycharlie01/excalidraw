@@ -85,6 +85,8 @@ export class FileManager {
     );
   };
 
+  isSaving = () => this.savingFiles.size > 0;
+
   getFileVersion = (file: BinaryFileData) => {
     return file.version ?? 1;
   };

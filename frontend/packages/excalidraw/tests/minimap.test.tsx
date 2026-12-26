@@ -1,7 +1,12 @@
 import React from "react";
 import { vi } from "vitest";
 
-import { THEME, viewportCoordsToSceneCoords } from "@excalidraw/common";
+import {
+  THEME,
+  createMemoryStorage,
+  setEditorStorage,
+  viewportCoordsToSceneCoords,
+} from "@excalidraw/common";
 
 import { actionToggleMinimap } from "../actions";
 import { Excalidraw } from "../index";
@@ -60,7 +65,7 @@ describe("minimap", () => {
     };
 
     beforeEach(() => {
-      localStorage.clear();
+      setEditorStorage(createMemoryStorage());
       // before the announcement ends
       vi.spyOn(Date, "now").mockReturnValue(Date.UTC(2026, 10, 12));
     });

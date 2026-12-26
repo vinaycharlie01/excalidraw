@@ -1,11 +1,12 @@
 import { defaultLang, languages } from "@excalidraw/excalidraw";
 import { useEffect } from "react";
 
-import { atom, useAtom } from "../../../../application/state";
+import { atomWithLazy, useAtom } from "../../../../application/state";
 import { ports } from "../../../../ports";
 
 export const getPreferredLanguage = () => {
-  const preferred = ports().browser.loadLanguage();
+  const preferred =
+    ports().workspace.settings.get("language") || navigator.language;
 
   return (
     (preferred
@@ -16,13 +17,13 @@ export const getPreferredLanguage = () => {
   );
 };
 
-export const appLangCodeAtom = atom(getPreferredLanguage());
+export const appLangCodeAtom = atomWithLazy(getPreferredLanguage);
 
 export const useAppLangCode = () => {
   const [langCode, setLangCode] = useAtom(appLangCodeAtom);
 
   useEffect(() => {
-    ports().browser.saveLanguage(langCode);
+    ports().workspace.settings.set("language", langCode);
   }, [langCode]);
 
   return [langCode, setLangCode] as const;

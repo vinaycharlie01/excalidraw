@@ -5,7 +5,6 @@ import {
   getTextFromElements,
   TTDDialog,
   THEME,
-  useOnExcalidrawStateChange,
 } from "@excalidraw/excalidraw";
 import { getDataURL } from "@excalidraw/excalidraw/data/blob";
 
@@ -18,15 +17,6 @@ export const AIComponents = ({
 }: {
   excalidrawAPI: ExcalidrawImperativeAPI;
 }) => {
-  useOnExcalidrawStateChange(
-    (appState) => appState.openDialog?.name === "ttd",
-    (isTTDDialogOpen) => {
-      if (isTTDDialogOpen) {
-        ports().downloads.cacheMermaid();
-      }
-    },
-  );
-
   return (
     <>
       <DiagramToCodePlugin
@@ -89,7 +79,7 @@ export const AIComponents = ({
 
       <TTDDialog
         onTextSubmit={(props) => ports().ai.textToDiagram(props)}
-        persistenceAdapter={ports().browser.chats}
+        persistenceAdapter={ports().workspace.chats}
       />
     </>
   );

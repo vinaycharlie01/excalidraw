@@ -13,7 +13,7 @@ RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     pnpm install --frozen-lockfile \
     --store-dir /pnpm/store --package-import-method copy \
     --config.fetch-timeout=600000
-RUN pnpm build:app:docker
+RUN pnpm build
 
 FROM --platform=${BUILDPLATFORM} golang:1.27 AS server
 

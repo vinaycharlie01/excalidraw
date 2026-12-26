@@ -1,6 +1,6 @@
 // Command excalidraw-server serves the Excalidraw web app, and is the backend
-// for its share links, live collaboration, libraries and AI features. This file is the composition
-// root: it is the only place that knows which adapters stand behind the ports.
+// for everything it keeps, its live collaboration, libraries and AI features.
+// This file is the composition root: it is the only place that knows which adapters stand behind the ports.
 package main
 
 import (
@@ -52,7 +52,7 @@ func main() {
 
 func run() error {
 	addr := flag.String("addr", "127.0.0.1:3002", "`address` to listen on; :3002 to be reachable from other computers")
-	data := flag.String("data", "data", "`folder` for shared drawings, rooms and images; not used with DATABASE_URL")
+	data := flag.String("data", "data", "`folder` for drawings, images and all else that is kept; not used with DATABASE_URL")
 	appFolder := flag.String("app", "", "`folder` of the built web app; without it, only the backend runs")
 	allow := flag.String("allow-origins", "", "comma-separated `origins` of other sites that may use the backend")
 	aiLimit := flag.Int("ai-limit", 100, "`requests` a day that one address can make to the AI features")
@@ -110,14 +110,15 @@ func run() error {
 		log.Info("the AI features are off", "missing", keyVariable)
 	}
 	handler, err := web.New(web.Config{
-		Storage:   service.NewStorage(blobs),
-		Exporter:  service.NewExporter(f, time.Now),
-		Libraries: libraries,
-		AI:        ai,
-		Relay:     socketio.New(service.NewRelay(), origins, log),
-		App:       app,
-		Origins:   origins,
-		Log:       log,
+		Storage:    service.NewStorage(blobs),
+		Workspaces: service.NewWorkspaces(blobs),
+		Exporter:   service.NewExporter(f, time.Now),
+		Libraries:  libraries,
+		AI:         ai,
+		Relay:      socketio.New(service.NewRelay(), origins, log),
+		App:        app,
+		Origins:    origins,
+		Log:        log,
 	})
 	if err != nil {
 		return err

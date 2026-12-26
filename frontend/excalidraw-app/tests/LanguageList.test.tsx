@@ -8,10 +8,11 @@ import {
   render,
 } from "@excalidraw/excalidraw/tests/test-utils";
 
-import "../composition";
 import { LanguageList } from "../adapters/primary/ui/language/LanguageList";
 import { useAppLangCode } from "../adapters/primary/ui/language/languageState";
 import { Provider } from "../application/state";
+
+import "./ports";
 
 const TEST_LANG_CODE = "fr-FR";
 

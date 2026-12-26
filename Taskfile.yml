@@ -92,7 +92,7 @@ tasks:
     dir: frontend
     deps: [install]
     cmds:
-      - pnpm build:app:docker
+      - pnpm build
 
   dev-app:
     desc: Run the React app with live reload on http://localhost:3001

@@ -4,9 +4,10 @@ import { API } from "@excalidraw/excalidraw/tests/helpers/api";
 import { act, render, waitFor } from "@excalidraw/excalidraw/tests/test-utils";
 import { vi } from "vitest";
 
-import "../composition";
 import ExcalidrawApp from "../adapters/primary/ui/App";
 import { SYNC_FULL_SCENE_INTERVAL_MS, WS_SUBTYPES } from "../domain/constants";
+
+import "./ports";
 
 const { h } = window;
 

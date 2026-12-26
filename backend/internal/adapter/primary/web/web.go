@@ -10,7 +10,6 @@ import (
 	"net/http"
 	"slices"
 	"strconv"
-	"strings"
 
 	"github.com/vinaycharlie01/excalidraw/backend/internal/domain/drawing"
 	"github.com/vinaycharlie01/excalidraw/backend/internal/domain/export"
@@ -26,14 +25,15 @@ const (
 
 // Config is what the server is made of.
 type Config struct {
-	Storage   port.Storage
-	Exporter  port.Exporter
-	Libraries port.Libraries
-	AI        port.AI      // nil if it isn't set up
-	Relay     http.Handler // for /socket.io/
-	App       fs.FS        // the built React app; nil for none
-	Origins   []string     // other origins whose pages may use the server
-	Log       *slog.Logger
+	Storage    port.Storage
+	Workspaces port.Workspaces
+	Exporter   port.Exporter
+	Libraries  port.Libraries
+	AI         port.AI      // nil if it isn't set up
+	Relay      http.Handler // for /socket.io/
+	App        fs.FS        // the built React app; nil for none
+	Origins    []string     // other origins whose pages may use the server
+	Log        *slog.Logger
 }
 
 type server struct{ Config }
@@ -64,18 +64,33 @@ func New(c Config) (http.Handler, error) {
 			return nil, err
 		}
 	}
-	for path, handle := range map[string]http.HandlerFunc{
-		"/api/v1/libraries/submit":                      s.submitLibrary,
-		"/api/v1/ai/text-to-diagram/chat-streaming":     s.diagram,
-		"/api/v1/ai/diagram-to-code/generate-streaming": s.page,
+	for pattern, handle := range map[string]http.HandlerFunc{
+		"POST /api/v1/libraries/submit":                      s.submitLibrary,
+		"POST /api/v1/ai/text-to-diagram/chat-streaming":     s.diagram,
+		"POST /api/v1/ai/diagram-to-code/generate-streaming": s.page,
+
+		"POST " + workspacePath:                s.openWorkspace,
+		"GET " + workspacePath + "/{document}": s.inWorkspace(s.document),
+		"PUT " + workspacePath + "/{document}": s.inWorkspace(s.saveDocument),
+		"PATCH " + workspacePath + "/settings": s.inWorkspace(s.changeSettings),
+		"GET " + workspacePath + "/files/{id}": s.inWorkspace(s.image),
+		"PUT " + workspacePath + "/files/{id}": s.inWorkspace(s.saveImage),
 	} {
-		mux.Handle("POST "+path, sameSite.Handler(handle))
+		mux.Handle(pattern, sameSite.Handler(handle))
 	}
 	mux.HandleFunc("/api/", http.NotFound)
 	if c.App != nil {
 		mux.Handle("/", app(c.App))
 	}
 	return s.allowOrigins(mux), nil
+}
+
+// scheme returns how the browser reaches the server, maybe through a proxy.
+func scheme(r *http.Request) string {
+	if r.TLS != nil || r.Header.Get("X-Forwarded-Proto") == "https" {
+		return "https"
+	}
+	return "http"
 }
 
 // allowOrigins sets the headers for pages of other origins.
@@ -89,9 +104,10 @@ func (s *server) allowOrigins(next http.Handler) http.Handler {
 		}
 		if origin := r.Header.Get("Origin"); origin != "" && slices.Contains(s.Origins, origin) {
 			h.Set("Access-Control-Allow-Origin", origin)
+			h.Set("Access-Control-Allow-Credentials", "true") // for the workspace
 			h.Set("Access-Control-Expose-Headers", "ETag, X-Ratelimit-Limit, X-Ratelimit-Remaining")
 			if r.Method == http.MethodOptions && r.Header.Get("Access-Control-Request-Method") != "" {
-				h.Set("Access-Control-Allow-Methods", "GET, POST, PUT")
+				h.Set("Access-Control-Allow-Methods", "GET, PATCH, POST, PUT")
 				h.Set("Access-Control-Allow-Headers", "Content-Type, If-Match, If-None-Match")
 				w.WriteHeader(http.StatusNoContent)
 				return
@@ -113,6 +129,8 @@ func (s *server) fail(w http.ResponseWriter, r *http.Request, err error) {
 		message = "The limit is " + strconv.FormatInt(tooLarge.Limit>>20, 10) + " MiB."
 	case errors.Is(err, port.ErrNotFound), errors.Is(err, port.ErrInvalidID):
 		status, class, message = http.StatusNotFound, "NotFoundError", "There is nothing at this address."
+	case errors.Is(err, errNoWorkspace):
+		status, class, message = http.StatusUnauthorized, "WorkspaceError", "This browser has no workspace yet."
 	case errors.Is(err, port.ErrConflict):
 		status, class, message = http.StatusPreconditionFailed, "ConflictError", "The drawing was changed meanwhile."
 	case errors.As(err, &invalid):
@@ -200,9 +218,9 @@ func (s *server) scene(w http.ResponseWriter, r *http.Request) {
 // saveScene needs If-Match with the version that is replaced, or
 // "If-None-Match: *" for a new room.
 func (s *server) saveScene(w http.ResponseWriter, r *http.Request) {
-	version := strings.Trim(r.Header.Get("If-Match"), `"`)
-	if version == "" && r.Header.Get("If-None-Match") != "*" {
-		s.fail(w, r, errors.Join(errRequest, errors.New("either If-Match or If-None-Match: * is required")))
+	version, err := requiredVersion(r)
+	if err != nil {
+		s.fail(w, r, err)
 		return
 	}
 	data, err := body(w, r, maxDrawing)
